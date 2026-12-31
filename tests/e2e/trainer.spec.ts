@@ -30,8 +30,15 @@ test('Tour: Mitmach-Schritte gehen erst nach der Aufgabe weiter', async ({ page,
   await leertaste(page, 1000)
   await expect(page.locator('.funklog')).toContainText(/Adler 200, Lindner … bar/, { timeout: 15000 })
   await expect(karte).toContainText('Schritt 6 von 9', { timeout: 20000 })
-  await page.screenshot({ path: info.outputPath('tour6.png') })
-  await page.getByRole('button', { name: 'Bitte wiederholen' }).click(); await leertaste(page, 1000)
+  // Markiert ist genau die Taste, die dran ist, und die Tourkarte verdeckt das Funkgerät nicht
+  const markiert = async (name: string) => {
+    const taste = page.getByRole('button', { name }), mitte = async (l: typeof taste) => { const b = (await l.boundingBox())!; return [Math.round(b.x + b.width / 2), Math.round(b.y + b.height / 2)] }
+    await expect(async () => { const [a, b] = [await mitte(page.locator('.loch')), await mitte(taste)]; expect(Math.abs(a[0]! - b[0]!) + Math.abs(a[1]! - b[1]!)).toBeLessThan(3) }).toPass({ timeout: 3000 })
+    const k = (await karte.boundingBox())!, f = (await page.getByRole('contentinfo', { name: 'Funkgerät' }).boundingBox())!
+    expect(k.y + k.height).toBeLessThanOrEqual(f.y)
+  }
+  await markiert('Bitte wiederholen'); await page.screenshot({ path: info.outputPath('tour6.png') })
+  await page.getByRole('button', { name: 'Bitte wiederholen' }).click(); await markiert('Sprechen'); await page.screenshot({ path: info.outputPath('tour6b.png') }); await leertaste(page, 1000)
   await expect(page.locator('.funklog')).toContainText('Lindner eins-neun-null', { timeout: 15000 })
   await expect(karte).toContainText('Schritt 7 von 9', { timeout: 20000 })
   await page.locator('[data-tour="karte-2"]').getByRole('button', { name: 'Abfrage' }).click()

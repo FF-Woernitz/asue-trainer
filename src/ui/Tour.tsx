@@ -3,8 +3,10 @@ import { useLaden } from '../app/laden'
 import { TOUR } from '../app/tour'
 
 export function Tour() {
-  const { tour, tourSchritt, sitzung, eingabe, blatt } = useLaden()
-  const nr = tour!, st = TOUR[nr]!, ziel = blatt.art === 'trupp' ? 'truppseite' : st.ziel, erledigt = !st.fertig || st.fertig(sitzung!), letzter = nr === TOUR.length - 1
+  const { tour, tourSchritt, sitzung, eingabe, blatt, funk } = useLaden()
+  const nr = tour!, st = TOUR[nr]!, erledigt = !st.fertig || st.fertig(sitzung!), letzter = nr === TOUR.length - 1
+  // Ist die Meldung gewählt, wandert die Markierung weiter zur Sprechtaste
+  const ziel = blatt.art === 'trupp' ? 'truppseite' : st.ziel === 'wiederholen' && (funk.art === 'wiederholen' || erledigt) ? 'taste' : st.ziel
   const [loch, setLoch] = useState<DOMRect | null>(null)
   const knopf = useRef<HTMLButtonElement>(null)
   useLayoutEffect(() => {
@@ -19,7 +21,7 @@ export function Tour() {
     war.current = erledigt
   }, [erledigt, nr, st.fertig, tourSchritt])
 
-  const B = 360, H = st.tun ? 300 : 240, W = window.innerWidth, HO = window.innerHeight
+  const B = 360, H = st.tun ? 300 : 280, W = window.innerWidth, HO = window.innerHeight
   let x = (W - B) / 2, y = (HO - H) / 2
   if (loch) {
     if (loch.right + B + 24 < W) { x = loch.right + 16; y = loch.top }
@@ -27,6 +29,8 @@ export function Tour() {
     else { x = Math.min(W - B - 16, Math.max(16, loch.left)); y = loch.top - H - 16 }
     // Auf der Seite des Trupps rechts unten, damit die Drucktasten frei bleiben
     if (ziel === 'truppseite') { x = W - B - 16; y = HO }
+    // Am Funkgerät darüber, damit alle Tasten frei bleiben
+    if (ziel === 'taste' || ziel === 'wiederholen') { x = Math.max(16, Math.min(W - B - 16, loch.left + loch.width / 2 - B / 2)); y = (document.querySelector('[data-tour="funk"]')?.getBoundingClientRect().top ?? loch.top) - H - 12 }
     y = Math.max(12, Math.min(HO - H - 12, y))
   }
   return (
