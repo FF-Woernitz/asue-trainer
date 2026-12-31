@@ -16,7 +16,8 @@ export function optionen(id: string, mehr: Partial<SitzungsOptionen> = {}): Sitz
  * Automatischer Übender. Er sieht nur Funksprüche und die Tafel, nie den wahren Druck.
  * gut: macht alles richtig · schlampig: vergisst Abfragen und trägt falsch ein · gefaehrlich: holt niemanden raus.
  */
-export function spiele(o: SitzungsOptionen, art: Art = 'gut', max = 5400, tauschtFlaschen = true): Sitzung {
+export function spiele(o: SitzungsOptionen, art: Art = 'gut', max = 5400, tauschtFlaschen = true, rueckzug = { puffer: 10, verzug: 0 }): Sitzung {
+  const spaeter: { bei: number; n: Nachricht }[] = []
   let s = neueSitzung(o)
   const zuSenden: { n: Nachricht; prio: number }[] = []
   const letzterKontakt: Partial<Record<RufId, number>> = {}
@@ -68,7 +69,7 @@ export function spiele(o: SitzungsOptionen, art: Art = 'gut', max = 5400, tausch
     x = tt(id)!
     if (a === 'rueckzug' || art === 'gefaehrlich' || x.status === 'rueckzug') return
     const grenze = x.rueckzugsdruck ?? Math.round(x.anfangsdruck! * 2 / 3)
-    if (druck <= grenze + 10 && !o.szenario.trupps.find((q) => q.id === id)!.sicherheit) sende({ an: id, art: 'rueckzug' }, 20)
+    if (druck <= grenze + rueckzug.puffer && !o.szenario.trupps.find((q) => q.id === id)!.sicherheit) { if (rueckzug.verzug) spaeter.push({ bei: s.sim.t + rueckzug.verzug, n: { an: id, art: 'rueckzug' } }); else sende({ an: id, art: 'rueckzug' }, 20) }
   }
 
   const DT = 0.5
@@ -80,6 +81,8 @@ export function spiele(o: SitzungsOptionen, art: Art = 'gut', max = 5400, tausch
       if (e.typ === 'kein_sitr' && art === 'gut') sende({ an: 'gf', art: o.rolle === 'gf' ? 'neuer_sitr' : 'gf_sitr_fehlt' }, 50)
     }
     if (naechsterFunk && s.sim.takt >= naechsterFunk.bei) { const f = naechsterFunk.f; naechsterFunk = null; hoere(f) }
+
+    while (spaeter[0] && s.sim.t >= spaeter[0].bei) sende(spaeter.shift()!.n, 20)
 
     for (const x of s.tafel.trupps) {
       if (!imEinsatz(x) || x.notfall || x.status === 'rueckzug' || art === 'gefaehrlich') continue

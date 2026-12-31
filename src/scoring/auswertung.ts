@@ -76,6 +76,7 @@ export function werteAus(p: Protokoll): Bericht {
   const stummUm = (id: RufId) => sim('stumm').find((x) => x.e.trupp === id)?.t ?? null
   const retter = (id: RufId) => funk.some((x) => x.f.von === id && x.f.art === 'beim_trupp')
 
+  const profil = p.durchgang.profil
   const kurven: Kurve[] = []
   let kritisch = false
   const melde = (f: Fehler) => { fehler.push(f); if (f.kritisch) kritisch = true }
@@ -91,23 +92,20 @@ export function werteAus(p: Protokoll): Bericht {
     const wahr = alle.flatMap((x) => x.quelle === 'sim' && ((x.e.typ === 'wahr' && x.e.trupp === id) || (x.e.typ === 'phase' && x.e.trupp === id && ['anmarsch', 'arbeit', 'notfall', 'rueckweg', 'draussen'].includes(x.e.phase))) && x.t >= start ? [{ t: x.t, druck: (x.e as { druck: number }).druck }] : [])
     const grenze = anf?.f.werte && ziel ? rueckzugsdruck(min(anf.f), min(ziel.f), p.durchgang.profil) : g ? g.e.druck : null
     const ausnahme = retter(id) || (notfallUm(id) !== null && (!g || notfallUm(id)! < g.t)) || (stummUm(id) !== null && (!g || stummUm(id)! < g.t + 60))
+    let faellig: number | null = null
     if (g && !ausnahme) {
-      // Veranlasst ist der Rückzug mit dem Befehl. Widerspricht der Trupp, muss der zweite Befehl bald folgen.
-      const befohlen = gesendet.find((x) => x.n?.an === id && x.n.art === 'rueckzug' && x.t >= start)
-      const ende = befohlen && zurueck !== null && zurueck - befohlen.t <= 120 ? Math.min(befohlen.t, zurueck) : zurueck ?? bis
-      const spaet = ende - g.t
-      if (spaet > A.rueckzugToleranzSek) {
-        const wissbar = konnteWissen(id, start, g.t, ende)
-        if (wissbar) { rueckzugOk = false; rueckzugText = `${name(id)} ${mmss(spaet)} zu spät` }
-        const letzter = gesagt(id).filter((x) => x.f.werte && x.t <= ende).at(-1)
-        const countdown = tt?.rueckzugsdruck != null
-        melde({
-          t: g.t, trupp: id, kritisch: wissbar, gewicht: wissbar ? 100 : 70,
-          titel: g.e.art === 'umkehr' ? `${Der(id)} hätte vor dem Ziel umkehren müssen` : `${Der(id)} ging ${mmss(spaet)} Minuten zu spät zurück`,
-          folge: `Bei ${g.e.druck} bar musste er umkehren.${letzter ? ` Zuletzt gemeldet: ${min(letzter.f)} bar.` : ''} Die Luft für den Rückweg wird dann knapp.`,
-          richtig: !wissbar ? 'Aus den Meldungen war das noch nicht zu erkennen. Frag bei langem Anmarsch oder schwerer Arbeit schon früher nach.' : countdown ? 'Glaub dem gemeldeten Druck, nicht dem Countdown. Rechne aus zwei Meldungen, wie schnell die Luft sinkt, und ordne den Rückzug vorher an.' : 'Frag den Druck rechtzeitig ab und ordne den Rückzug an, bevor die Grenze erreicht ist.',
-          ...(letzter ? { funkNr: letzter.f.nr } : {}),
-        })
+      // Veranlasst ist der Rückzug, sobald der Befehl beginnt. Widerspricht der Trupp, muss der zweite Befehl bald folgen.
+      const befehl = gesendet.find((x) => x.n?.an === id && x.n.art === 'rueckzug' && x.t >= start)
+      const befohlen = befehl ? befehl.t - befehl.f.dauer : null
+      const gilt = befohlen !== null && zurueck !== null && zurueck - befohlen <= 120
+      const ende = gilt ? Math.min(befohlen, zurueck) : zurueck ?? bis
+      if (ende - g.t > A.rueckzugToleranzSek) {
+        const u = beurteileRueckzug(id, start, ende, gilt, (um) => (ziel && um >= ziel.t ? grenze : null) ?? g.e.druck)
+        if (u) {
+          faellig = u.ab ?? g.t
+          if (u.kritisch) { rueckzugOk = false; rueckzugText = `${name(id)} ${u.ab === null ? 'nicht abgefragt' : `${mmss(ende - u.ab)} nach der Meldung`}` } else if (rueckzugOk) rueckzugText = `${name(id)} ging von selbst`
+          melde({ t: faellig, trupp: id, kritisch: u.kritisch, gewicht: u.kritisch ? 100 : 70, titel: u.titel, folge: u.folge, richtig: u.richtig, ...(u.funkNr !== undefined ? { funkNr: u.funkNr } : {}) })
+        }
       }
     }
     const punkte = (tt?.eintraege ?? []).filter((e) => e.druck !== undefined).map((e) => {
@@ -122,7 +120,7 @@ export function werteAus(p: Protokoll): Bericht {
     if (stummUm(id) !== null) ereignisse.push({ t: stummUm(id)!, text: 'Keine Antwort mehr' })
     kurven.push({
       id, rufname: name(id), personen: tr.personen, wahr, eintraege: punkte, grenze, grenzeAb: ziel?.t ?? null,
-      faellig: g && !ausnahme ? g.t : null, rueckzugBeginn: zurueck, countdown: cd, ereignisse,
+      faellig, rueckzugBeginn: zurueck, countdown: cd, ereignisse,
     })
   }
   if (sim('luft_leer').length) {
@@ -131,20 +129,40 @@ export function werteAus(p: Protokoll): Bericht {
     rueckzugOk = false
   }
 
-  /** Bewertet wird nur, was der Übende wissen konnte: aus Meldungen, aus dem Verlauf oder weil er nicht gefragt hat. */
-  function konnteWissen(id: RufId, start: number, grenze: number, ende: number): boolean {
-    const m = gesagt(id).filter((x) => x.f.werte && x.t >= start && x.t <= ende)
-    if (m.some((x) => min(x.f) <= (sim('grenze').find((y) => y.e.trupp === id)?.e.druck ?? 0) && x.t < ende - A.rueckzugToleranzSek)) return true
-    // Die Grenze kam vor der ersten Pflichtabfrage, und bis dahin gab es keine Meldung mit Druck
-    if (!m.some((x) => x.t > start + 60 && x.t <= grenze) && ende - start <= p.durchgang.profil.druckhinweiseMin[0]! * 60 + p.durchgang.profil.abfrageToleranzSek) return false
-    const letzte = m.at(-1), vor = letzte && (m.filter((x) => letzte.t - x.t >= 120).at(-1) ?? m.at(-2))
-    // Länger als der Abfrageabstand nichts gehört: Dann war nicht der Funk schuld, sondern die fehlende Abfrage
-    if (!letzte || !vor || ende - letzte.t > p.durchgang.profil.folgeabstandMin * 60 + 60) return true
-    const rate = (min(vor.f) - min(letzte.f)) / Math.max(1, letzte.t - vor.t)
-    if (rate <= 0) return false
-    const g = sim('grenze').find((y) => y.e.trupp === id)!.e.druck
-    const prognose = letzte.t + (min(letzte.f) - g) / rate
-    return prognose < ende || grenze + 180 < ende
+  /**
+   * Es zählt der gemeldete Druck, nie der verborgene: Wer abfragt, den Rückzugsdruck oder weniger hört und dann den Rückzug
+   * anordnet, hat alles richtig gemacht. Hochgerechnet werden muss nichts. null heißt: kein Fehler.
+   */
+  function beurteileRueckzug(id: RufId, start: number, ende: number, befohlen: boolean, grenzeUm: (t: number) => number): { kritisch: boolean; ab: number | null; titel: string; folge: string; richtig: string; funkNr?: number } | null {
+    const gefragt = (t: number) => gesendet.some((x) => x.f.an === id && ['druckabfrage', 'wiederholen', 'lage'].includes(x.f.art) && x.t <= t && t - x.t <= 120)
+    const m = gesagt(id).filter((x) => x.f.werte && x.t >= start && x.t < ende)
+    // Zu lange nichts gehört oder eine fällige Abfrage ausgelassen
+    const versaeumt = (um: number) => {
+      const vorher = m.filter((x) => x.t < um), tol = profil.abfrageToleranzSek
+      return um - (vorher.at(-1)?.t ?? start) > profil.folgeabstandMin * 60 + tol
+        || profil.druckhinweiseMin.some((x) => { const soll = start + x * 60; return soll + tol <= um && !vorher.some((y) => y.t >= soll - tol) })
+    }
+    // Auf eine unklare Meldung hin nachzufragen ist richtig, dann zählt erst die Antwort
+    const erste = m.find((x) => min(x.f) <= grenzeUm(x.t) && !(x.f.unklar && gesendet.some((y) => y.f.an === id && ['druckabfrage', 'wiederholen'].includes(y.f.art) && y.t > x.t && y.t - x.t <= A.nachfrageFristSek)))
+    const stand = m.at(-1), g = grenzeUm(ende)
+    if (erste) {
+      const ab = erste.t + erste.f.dauer, druck = min(erste.f), limit = grenzeUm(erste.t)
+      if (ende - ab > A.rueckzugNachMeldungSek) return {
+        kritisch: true, ab, funkNr: erste.f.nr, titel: `Rückzug ${beim(id)} zu spät angeordnet`,
+        folge: `Er meldete ${druck} bar, danach vergingen ${mmss(ende - ab)} Minuten bis zum Rückzug.`, richtig: `Meldet ein Trupp seinen Rückzugsdruck oder weniger, hier ${limit} bar, ordne sofort den Rückzug an.`,
+      }
+      if (gefragt(erste.t) || !versaeumt(erste.t)) return null
+    } else if (!versaeumt(ende)) {
+      if (befohlen) return null
+      return {
+        kritisch: false, ab: null, titel: `${Der(id)} ging von selbst zurück`, folge: `Er war schon unter ${g} bar.${stand ? ` Zuletzt gemeldet: ${min(stand.f)} bar.` : ''}`,
+        richtig: 'Frag kurz vor dem Rückzugsdruck noch einmal ab. Meldet der Trupp ihn oder weniger, ordne den Rückzug an.', ...(stand ? { funkNr: stand.f.nr } : {}),
+      }
+    }
+    return {
+      kritisch: true, ab: null, titel: `${Der(id)} wurde nicht rechtzeitig abgefragt`, folge: `Er war schon unter ${g} bar, und du wusstest es nicht.`,
+      richtig: `Frag jeden Trupp spätestens alle ${profil.folgeabstandMin} Minuten ab. Meldet er seinen Rückzugsdruck oder weniger, ordne den Rückzug an.`, ...(stand ? { funkNr: stand.f.nr } : {}),
+    }
   }
 
   // ---- 2. Mayday und Funkstille (kritisch)
@@ -186,7 +204,6 @@ export function werteAus(p: Protokoll): Bericht {
 
   // ---- 4. Druckabfrage bei 1/3 und 2/3
   let soll = 0, ist = 0
-  const profil = p.durchgang.profil
   for (const tr of eingesetzt) {
     const id = tr.id, start = startUm(id)!
     const raus = phasen.find((x) => x.e.trupp === id && x.e.phase === 'rueckweg' && x.t >= start)?.t ?? bis

@@ -10,6 +10,7 @@
 - **Zu schwache Flasche beim Start** ist ein kritischer Fehler (Entscheidung des Auftraggebers), im Plan nur Punktabzug.
 - **Tempo:** Im Modus Üben lassen sich ruhige Zeiten mit 2×, 5× oder 10× überspringen (Wunsch des Auftraggebers), im Plan läuft alles in Echtzeit. Die Prüfung bleibt in Echtzeit.
 - **Szenarien 16 bis 19** sind echten Unfällen nachgebaut, bei denen die Überwachung Fehler machte. Vereinfacht: Der Mayday meldet immer „Truppmann eingeklemmt“. In Tübingen fehlte der Standort im Mayday, hier wird er genannt. Der Eintrag des Ortswechsels zählt nicht für die Punkte.
+- **Rückzug rechtzeitig:** Es zählt die Meldung, nicht der wahre Druck (Entscheidung des Auftraggebers). Wer abfragt, den Rückzugsdruck oder weniger hört und dann den Rückzug anordnet, besteht. Kritisch ist, länger als 60 Sekunden nach dieser Meldung nichts anzuordnen oder eine fällige Abfrage auszulassen, während der Trupp unter die Grenze fällt. Im Plan musste der Befehl vor dem Rückzugsdruck kommen.
 - **Fahrzeugkennungen** von Wörnitz (40/1), Schillingsfürst (40/1) und Dombühl (42/1) stammen von den Internetseiten der Feuerwehren (Stand 31.12.2026). Weil zwei davon gleich sind, steht der Ort davor. 40/1 und 40/2 ohne Ort sind die eigene, nicht benannte Feuerwehr.
 
 ## Von MissionBuddies (für den Umstieg)

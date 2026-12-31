@@ -7,6 +7,7 @@
   "annahmen": {
     "bestandenAbPunkte": 70,
     "rueckzugToleranzSek": 30,
+    "rueckzugNachMeldungSek": 60,
     "ohneSicherheitstruppGemeldetSek": 60,
     "nachfrageFristSek": 90,
     "antwortFristSek": 60,

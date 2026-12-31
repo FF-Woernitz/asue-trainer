@@ -1,5 +1,5 @@
 import { RUFNAMEN, type RufId } from '../radio/bausteine'
-import { TASTE_TAUSCHEN, umkehrdruckVorZiel, type Stellung } from '../rules/regeln'
+import { TASTE_TAUSCHEN, type Stellung } from '../rules/regeln'
 import { imEinsatz, letzterDruck, verbrauchAusEintraegen, warnungVorZiel, type Tafel, type TafelTrupp } from '../tafel/tafel'
 import type { Protokoll } from './protokoll'
 
@@ -46,12 +46,12 @@ export function hinweise(p: Protokoll, tafel: Tafel, t: number, stellung: Stellu
     if (letzter.f.werte && letzter.f.art !== 'mayday' && eintrag && !tt.eintraege.some((e) => e.druck !== undefined && e.t >= letzter.t)) { sag(`druck-${id}`, 52, ende, `Trag den Druck vom ${wer} ein, es zählt der niedrigste Wert.`); continue }
     if (!imEinsatz(tt) || tt.status === 'rueckzug' || tt.notfall) continue
 
-    // Hochrechnung aus den eigenen Einträgen
     const v = verbrauchAusEintraegen(tt), c = tt.eintraege.filter((e) => e.druck !== undefined).at(-1)
-    const grenze = tt.rueckzugsdruck ?? (tt.anfangsdruck !== null ? umkehrdruckVorZiel(tt.anfangsdruck, tafel.profil) : null)
-    if (v && grenze !== null) {
+    const grenze = tt.rueckzugsdruck, befohlen = gesendet.some((x) => x.f.an === id && x.f.art === 'rueckzug' && x.t > (c?.t ?? 0))
+    if (grenze !== null && c && c.druck! <= grenze && !befohlen) sag(`grenze-${id}`, 79, c.t, `Der ${wer} hat nur noch ${c.druck} bar. Ordne den Rückzug an.`, 0)
+    else if (grenze !== null && c && v) {
       const um = v.letzter.t + (v.letzter.druck - grenze) / v.rate
-      sag(`prognose-${id}`, 75, um - (stellung ? 30 : 100), `Bei diesem Verbrauch erreicht der ${wer} gleich ${grenze} bar. Ordne den Rückzug an.`, 0)
+      sag(`prognose-${id}`, 75, Math.max(c.t + 45, um - (stellung ? 30 : 60)), `Der ${wer} ist wohl bald bei ${grenze} bar. Frag den Druck ab.`, 0)
     }
     if (warnungVorZiel(tafel, tt) === 'umkehren') sag(`umkehr-${id}`, 78, c?.t ?? t, `Der ${wer} muss bei ${letzterDruck(tt)} bar umkehren, auch ohne das Ziel erreicht zu haben.`, 0)
     if (tt.naechsteAbfrage !== null && t < tt.naechsteAbfrage && stellung === 0) sag(`bald-${id}`, 30, tt.naechsteAbfrage - 45, `Gleich ist die Druckabfrage beim ${wer} fällig.`, 0)

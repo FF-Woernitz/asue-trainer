@@ -25,6 +25,22 @@ describe.each(SZENARIEN.map((s) => [s.nr, s.titel, s.id] as const))('Szenario %i
   })
 })
 
+// Regel des Auftraggebers: Abfragen, Rückzugsdruck oder weniger hören, Rückzug anordnen. Das ist richtig, egal wie tief der wahre Druck schon ist.
+test.each(SZENARIEN.map((s) => [s.nr, s.id] as const))('Szenario %i: Rückzug erst auf die Meldung hin ist kein Fehler', (_nr, id) => {
+  for (const seed of [1, 2, 3, 4]) {
+    const r = werteAus(spiele(optionen(id, { seed }), 'gut', 5400, true, { puffer: 0, verzug: 0 }).protokoll)
+    expect(r.fehler.filter((f) => f.kritisch).map((f) => f.titel)).toEqual([]); expect(r.bestanden).toBe(true)
+  }
+})
+test('Rückzugsdruck gehört, aber lange nichts angeordnet: kritisch', () => {
+  const r = werteAus(spiele(optionen('zimmerbrand-ruhig'), 'gut', 5400, true, { puffer: 0, verzug: 100 }).protokoll)
+  expect(r.fehler.filter((f) => f.kritisch).map((f) => f.titel)).toEqual(['Rückzug beim Angriffstrupp zu spät angeordnet']); expect(r.bestanden).toBe(false)
+})
+test('Texte der Auswertung verlangen kein Hochrechnen', () => {
+  const texte = SZENARIEN.flatMap((s) => (['schlampig', 'gefaehrlich'] as const).flatMap((a) => werteAus(spiele(optionen(s.id), a).protokoll).fehler.map((f) => f.richtig)))
+  expect(texte.filter((x) => /Countdown|Rechne/.test(x))).toEqual([])
+})
+
 test('Mayday ignoriert: beide Fristen kritisch', () => {
   const r = werteAus(spiele(optionen('mayday'), 'gefaehrlich').protokoll)
   expect(r.fehler.filter((f) => f.kritisch).map((f) => f.titel)).toEqual(expect.arrayContaining(['Mayday nicht bestätigt', 'Mayday nicht weitergemeldet', 'Trupps waren ohne Sicherheitstrupp im Gebäude']))
