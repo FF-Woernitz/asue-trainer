@@ -27,6 +27,8 @@ export interface Funkspruch {
   /** Meldung war verstümmelt, unvollständig oder unplausibel */
   unklar?: boolean
   bezug?: RufId
+  /** Dieselbe Meldung noch einmal, weil keine Antwort kam: Nummer des Rufs davor */
+  erneut?: number
   notsignal?: boolean
   warner?: boolean
   /** Der Trupp ist im Gebäude: Welche Arbeit hört man hinter der Stimme? */
@@ -93,6 +95,12 @@ export interface SimState {
   schlange: Funkauftrag[]
   sendet: { nr: number; von: SprecherId; bis: number; art: string } | null
   freiAb: number
+  /** Meldungen mit „Kommen“, die noch niemand beantwortet hat. Die letzte ist das laufende Gespräch, alle anderen Stationen warten. */
+  offen: { f: Funkspruch; ab: number }[]
+  /** Die ASÜ hat gerufen: So lange gehört der Kanal der gerufenen Station */
+  wartetAuf: { von: RufId | 'gf'; bis: number } | null
+  /** Kurze Pause zwischen zwei Gesprächen, damit die ASÜ selbst drankommt */
+  ruheBis: number
   nutzerSeit: number | null
   nr: number
   letzterGf: Funkspruch | null

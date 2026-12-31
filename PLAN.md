@@ -199,8 +199,9 @@ Neun kurze Schritte direkt in der echten Oberfläche, etwa zwei Minuten. Die Uhr
 - Digitalfunk im Direktbetrieb (DMO), eine Rufgruppe, nur einer spricht.
 - Drückt der Übende, während ein anderer spricht, kommt ein Sperrton und die Meldung wird nicht gesendet. Er muss es danach erneut versuchen. Das Verhalten vor Phase 3 am eigenen Funkgerät prüfen, es hängt von der Programmierung ab.
 - Nach dem Drücken kurz warten: Wer sofort losspricht, dem fehlt die erste Silbe.
+- Es läuft immer nur ein Gespräch. Wer auf Antwort wartet, ruft wieder, bis die ASÜ bestätigt („Verstanden“). Alle anderen warten, nur ein Mayday darf dazwischen.
 - Trupps antworten verzögert, manchmal erst beim zweiten Ruf, manchmal gar nicht.
-- Höhere Stufen: zweite Rufgruppe, fremde Funksprüche, zwei Trupps melden sich gleichzeitig.
+- Höhere Stufen: zweite Rufgruppe, fremde Funksprüche.
 
 ### 4.2 Sprechen (Übender)
 

@@ -1,6 +1,6 @@
 import { alsText, b, RUFNAMEN, ziffern, type Baustein, type RufId } from '../radio/bausteine'
 import { spruchDauer, type SprecherId } from '../radio/stimmen'
-import { rueckzugsdruck, SCHWIERIGKEIT, umkehrdruckVorZiel, type Regelprofil, type Schwierigkeit } from '../rules/regeln'
+import { FUNKREGELN, rueckzugsdruck, SCHWIERIGKEIT, umkehrdruckVorZiel, type Regelprofil, type Schwierigkeit } from '../rules/regeln'
 import { abgelesen, druckNach } from './luft'
 import type { Bedingung, Phase, Szenario, SzenarioTrupp, Ueberraschung } from './szenario'
 import type { Befehl, Funkauftrag, Funkspruch, Messwert, Nachricht, Rolle, SimEreignis, SimState, SimTrupp } from './typen'
@@ -10,6 +10,10 @@ const SCHRITT = 0.25
 const MIN_TASTE = 0.5
 const TAUSCHZEIT = 75
 const W = SCHWIERIGKEIT.wirkung
+/** Ab hier ist ein Funkauftrag die Antwort auf einen Ruf der ASÜ, */
+const ANTWORT = 5
+/** und ab hier darf er in ein laufendes Gespräch hinein: Mayday und der Eingriff des Gruppenführers dazu. */
+const VORRANG = 8
 
 /** Liest sich im Dialog als Meldung mit Drücken. Nur solche Meldungen können verstümmelt werden. */
 const MIT_DRUCK = new Set(['anmelden', 'angeschlossen', 'getauscht', 'ziel', 'druck', 'rueckzug_ja', 'rueckzug_selbst', 'auftrag_fertig', 'draussen', 'restdruck', 'beim_trupp', 'funk_defekt'])
@@ -48,7 +52,7 @@ export function neueSimulation(o: SimOptionen): SimState {
     t: 0, takt: 0, steht: false,
     trupps: o.szenario.trupps.map((v) => neuerTrupp(v, z)),
     ereignisse: o.szenario.ereignisse.map((e) => ({ ...e })),
-    stoerung: { stufe: 0, bis: 0 }, schlange: [], sendet: null, freiAb: 0, nutzerSeit: null, nr: 0,
+    stoerung: { stufe: 0, bis: 0 }, schlange: [], sendet: null, freiAb: 0, offen: [], wartetAuf: null, ruheBis: 0, nutzerSeit: null, nr: 0,
     letzterGf: null, frage: null, ersatzAngefordert: false, endeGeplant: false, ende: false,
   }
   const abstand = W.fremdfunkAbstandSek[fremdstufe]
@@ -86,7 +90,7 @@ function bereiteEinlageVor(s: SimState, e: Ueberraschung, z: { rng: number }) {
 
 /** Kopiert nur, was sich ändern kann. Vorgaben, Profil und fertige Funksprüche bleiben geteilt. */
 const kopiere = (s: SimState): SimState => ({
-  ...s, fremd: { ...s.fremd }, stoerung: { ...s.stoerung }, schlange: [...s.schlange], ereignisse: [...s.ereignisse],
+  ...s, fremd: { ...s.fremd }, stoerung: { ...s.stoerung }, schlange: [...s.schlange], offen: [...s.offen], ereignisse: [...s.ereignisse],
   trupps: s.trupps.map((t) => ({ ...t, mitglieder: t.mitglieder.map((m) => ({ ...m })) })),
 })
 
@@ -208,7 +212,8 @@ function verhalten(s: SimState, t: SimTrupp, aus: Aus) {
       break
     }
     case 'notfall':
-      if (!t.maydayBestaetigt && t.maydays < 6 && s.t - t.letzterMayday > 28) {
+      // Er ruft, bis ihn jemand bestätigt oder der Sicherheitstrupp bei ihm ist
+      if (!t.maydayBestaetigt && !t.versorgt && s.t - t.letzterMayday > 28 && !s.schlange.some((a) => a.von === t.id && a.art === 'mayday')) {
         t.letzterMayday = s.t; t.maydays++; sage(s, t.id, 'mayday', 0, 9)
       }
       if (!t.gemeldet && seit(s, t) > 120 && s.rolle === 'asue') {
@@ -238,6 +243,7 @@ function losgehen(s: SimState, t: SimTrupp, aus: Aus) {
 function raus(s: SimState, t: SimTrupp, meldung: string | null, aus: Aus) {
   const hin = t.phase === 'anmarsch' ? seit(s, t) : t.anmarschDauer
   t.rueckweg = Math.max(20, hin * 0.92)
+  s.offen = s.offen.filter((o) => o.f.von !== t.id || o.f.art !== 'mayday')
   wechsle(s, t, 'rueckweg', aus)
   if (meldung) sage(s, t.id, meldung, 0, 4)
 }
@@ -275,7 +281,7 @@ function ereignisse(s: SimState, aus: Aus) {
         if (t && t.phase === 'arbeit') { t.stumm = true; t.letzterMayday = s.t; s.schlange = s.schlange.filter((a) => a.von !== t.id); aus.push({ typ: 'stumm', trupp: t.id }) }
         break
       case 'mayday':
-        if (t && (t.phase === 'arbeit' || t.phase === 'anmarsch')) { wechsle(s, t, 'notfall', aus); s.schlange = s.schlange.filter((a) => a.von !== t.id) }
+        if (t && (t.phase === 'arbeit' || t.phase === 'anmarsch')) { wechsle(s, t, 'notfall', aus); s.schlange = s.schlange.filter((a) => a.von !== t.id && a.von !== 'fremd'); s.offen = s.offen.filter((o) => o.f.von !== t.id) }
         break
     }
     return false
@@ -288,12 +294,12 @@ function fremdfunk(s: SimState) {
   const abstand = W.fremdfunkAbstandSek[s.fremd.stufe]
   if (!abstand) return
   s.fremd.naechster = s.t + zwischen(s.fremd, abstand * 0.6, abstand * 1.4)
-  if (s.trupps.some((t) => t.phase === 'notfall')) return // Funkruhe
+  if (s.trupps.some((t) => t.phase === 'notfall') || s.schlange.some((a) => a.von === 'fremd')) return // Funkruhe, oder der letzte wartet noch
   sage(s, 'fremd', 'fremd', 0, 0, { satz: waehle(s.fremd, FREMDSAETZE) })
 }
 
 function pruefeEnde(s: SimState) {
-  if (s.endeGeplant || s.schlange.length || s.sendet) return
+  if (s.endeGeplant || s.schlange.length || s.sendet || s.offen.length || s.wartetAuf) return
   const war = s.trupps.some((t) => t.phase === 'draussen')
   const fertig = s.trupps.every((t) => t.phase === 'draussen' || (t.phase === 'angemeldet' && t.sicherheit) || (t.vorgabe.reserve && t.phase === 'wartet'))
   if (war && fertig) { s.endeGeplant = true; sage(s, 'gf', 'gf_ende', 6, 1) }
@@ -305,25 +311,72 @@ function sage(s: SimState, von: Funkauftrag['von'], art: string, verzug: number,
   s.schlange.push({ von, art, faellig: s.takt + verzug, prio, ...mehr })
 }
 
+/** Zu lange gewartet: Was inzwischen überholt ist, sagt der Trupp nicht mehr. */
+function ueberholt(s: SimState, a: Funkauftrag): boolean {
+  const p = finde(s, a.von as RufId)?.phase
+  if (['ziel', 'meldung', 'getrennt'].includes(a.art)) return p !== 'arbeit'
+  return ['rueckzug_selbst', 'auftrag_fertig', 'restdruck'].includes(a.art) && p === 'draussen'
+}
+
+/**
+ * Es läuft immer nur ein Gespräch. Wer eine Antwort will („Kommen“), behält den Kanal, bis die ASÜ geantwortet hat.
+ * Ruft die ASÜ jemanden, gehört der Kanal dem Gerufenen. Nur ein Mayday darf dazwischen.
+ */
+function naechster(s: SimState): Funkauftrag | null {
+  s.schlange = s.schlange.filter((a) => !ueberholt(s, a))
+  const offen = s.offen.at(-1), gespraech = s.wartetAuf?.von ?? offen?.f.von ?? null
+  const faellig = s.schlange.filter((a) => a.faellig <= s.takt)
+  const eigene = (a: Funkauftrag) => faellig.filter((x) => x.von === a.von && x.prio < ANTWORT)
+  const darf = (a: Funkauftrag) => {
+    if (a.art === '_los' || a.prio >= VORRANG) return true
+    if (a.prio < ANTWORT && eigene(a)[0] !== a) return false // eigene Meldungen der Reihe nach
+    if (gespraech === null) return s.takt >= s.ruheBis
+    // Eine neue Meldung derselben Station kommt erst, wenn sie ohnehin wieder rufen würde
+    return a.von === gespraech && (a.prio >= ANTWORT || (!s.wartetAuf && s.takt >= offen!.ab))
+  }
+  const rang = (a: Funkauftrag) => (a.prio < ANTWORT ? Math.max(...eigene(a).map((x) => x.prio)) : a.prio)
+  let bester: Funkauftrag | null = null
+  for (const a of faellig) if (darf(a) && (!bester || rang(a) > rang(bester) || (rang(a) === rang(bester) && a.faellig < bester.faellig))) bester = a
+  if (bester) s.schlange = s.schlange.filter((a) => a !== bester)
+  return bester
+}
+
+function sende(s: SimState, f: Funkspruch, aus: Aus) {
+  const bis = s.takt + f.dauer
+  s.sendet = { nr: f.nr, von: f.von, bis, art: f.art }
+  aus.push({ typ: 'funk', spruch: f })
+  if (s.wartetAuf?.von === f.von) s.wartetAuf = null
+  s.offen = s.offen.filter((o) => o.f.von !== f.von)
+  // „Kommen“ verlangt eine Antwort. Der Mayday wiederholt sich nach eigener Regel.
+  if (f.teile.at(-1)?.k === 'kommen') s.offen.push({ f, ab: f.art === 'mayday' ? Infinity : bis + FUNKREGELN.rueckrufSek })
+  else s.ruheBis = bis + FUNKREGELN.gespraechspauseSek
+}
+
+/** Keine Antwort bekommen: Die Station ruft noch einmal, mit denselben Werten. */
+function rufeErneut(s: SimState, aus: Aus) {
+  const o = s.offen.at(-1)
+  if (!o || s.wartetAuf || s.steht || s.takt < o.ab) return
+  const t = finde(s, o.f.von as RufId)
+  if (t?.stumm) { s.offen = s.offen.filter((x) => x !== o); return }
+  const f: Funkspruch = { ...o.f, nr: ++s.nr, erneut: o.f.nr }
+  if (t) t.letzte = f
+  else s.letzterGf = f
+  sende(s, f, aus)
+}
+
 function kanal(s: SimState, aus: Aus) {
   if (s.sendet && s.takt >= s.sendet.bis) {
     if (s.sendet.art === 'gf_ende') { s.ende = true; aus.push({ typ: 'einsatzende' }) }
     s.sendet = null; s.freiAb = s.takt + 0.8
   }
   if (s.sendet || s.nutzerSeit !== null || s.takt < s.freiAb) return
-  let bester = -1
-  s.schlange.forEach((a, i) => {
-    if (a.faellig > s.takt) return
-    const x = s.schlange[bester]
-    if (!x || a.prio > x.prio || (a.prio === x.prio && a.faellig < x.faellig)) bester = i
-  })
-  if (bester < 0) return
-  const a = s.schlange.splice(bester, 1)[0]!
+  if (s.wartetAuf && s.takt > s.wartetAuf.bis) s.wartetAuf = null
+  const a = naechster(s)
+  if (!a) return rufeErneut(s, aus)
   if (a.art === '_los') { const t = finde(s, a.von as RufId); if (t?.phase === 'angemeldet') losgehen(s, t, aus); return }
   const f = baue(s, a)
   if (!f) return
-  s.sendet = { nr: f.nr, von: f.von, bis: s.takt + f.dauer, art: f.art }
-  aus.push({ typ: 'funk', spruch: f })
+  sende(s, f, aus)
   if (a.art === 'mayday') aus.push({ typ: 'mayday', trupp: a.von as RufId, nr: f.nr, ende: s.t + f.dauer })
   if (a.art === 'getrennt') aus.push({ typ: 'getrennt', trupp: a.von as RufId, nr: f.nr })
   if (a.art === 'gf_frage') { s.frage = { bezug: a.bezug!, nr: f.nr }; aus.push({ typ: 'frage', nr: f.nr, bezug: a.bezug! }) }
@@ -374,7 +427,7 @@ function baue(s: SimState, a: Funkauftrag): Funkspruch | null {
     case 'mayday':
       werte = messe(t)
       teile = [b('mayday3'), hier, b(`not_ort_${t.vorgabe.ort}`), b('not_lage'), b('noch'), b(`zahl_${Math.min(...werte.map((w) => w.druck))}`), b('bar'), b('mayday'), b('kommen')]; break
-    case 'lage': teile = [hier, ...(t.zielUngemeldet ? [b('ziel')] : []), b(lagesatz(t)), b('kommen')]; break
+    case 'lage': teile = [hier, ...(t.zielUngemeldet ? [b('ziel')] : []), b(lagesatz(t)), b(t.phase === 'notfall' ? 'ende' : 'kommen')]; break
     case 'meldung': teile = [kopf, b(a.satz!), b('kommen')]; break
     case 'getrennt': teile = [kopf, b(a.art), b('kommen')]; break
     case 'verstanden': teile = [hier, b('verstanden'), b('ende')]; break
@@ -483,16 +536,20 @@ export function nachrichtText(n: Nachricht): string {
 function empfange(s: SimState, n: Nachricht, dauer: number, aus: Aus) {
   const text = nachrichtText(n)
   aus.push({ typ: 'funk', nachricht: n, spruch: { nr: ++s.nr, von: 'du', an: n.an, art: n.art, teile: [], text, dauer, stufe: 0, db: 0, klang: 0, ...(n.bezug ? { bezug: n.bezug } : {}) } })
-  if (n.an === 'gf') return empfangeGf(s, n, aus)
+  s.wartetAuf = n.art === 'verstanden' ? null : { von: n.an, bis: s.takt + FUNKREGELN.antwortWartenSek }
+  if (n.art === 'verstanden') s.ruheBis = s.takt + FUNKREGELN.gespraechspauseSek
+  // Jede Antwort an die Station beendet ihr Rufen, nur ein Mayday muss ausdrücklich bestätigt sein
+  const beantwortet = () => { s.offen = s.offen.filter((o) => o.f.von !== n.an || (o.f.art === 'mayday' && n.art !== 'mayday_bestaetigt')) }
+  if (n.an === 'gf') { beantwortet(); return empfangeGf(s, n, aus) }
   const t = finde(s, n.an)
   if (!t || t.phase === 'wartet') return
-  if (t.stumm) { t.rufeOhneAntwort++; return }
-  if (n.art === 'verstanden') return
+  if (t.stumm) { if (n.art !== 'verstanden') t.rufeOhneAntwort++; return }
+  if (n.art === 'verstanden') return beantwortet()
   const verzug = zwischen(s, 1.5, 4)
   // Mayday, Rückzug und Rettung werden immer gehört, sonst wäre die Aufgabe Glückssache
   const wichtig = ['mayday_bestaetigt', 'rueckzug', 'rettung', 'wiederholen'].includes(n.art)
   if (!wichtig && !t.ueberhoert && istDrin(t.phase) && !s.steht && wuerfle(s) < W.keineAntwortWahrscheinlichkeit[aktuelleStoerung(s, t)]!) { t.ueberhoert = true; return }
-  t.ueberhoert = false
+  t.ueberhoert = false; beantwortet()
   switch (n.art) {
     case 'druckabfrage': sage(s, t.id, t.phase === 'draussen' ? 'draussen' : 'druck', verzug, 5); break
     case 'wiederholen': sage(s, t.id, 'wiederholung', verzug, 6); break

@@ -18,6 +18,11 @@ const sprich = async (page: Page, ms: number) => {
   await page.waitForTimeout(ms)
   await taste.dispatchEvent('pointerup', { pointerId: 1 })
 }
+/** Antwortet mit „Verstanden“, bis niemand mehr auf Antwort wartet. */
+const verstanden = async (page: Page, wer: string, ms = 200) => {
+  await page.getByRole('button', { name: wer, exact: true }).click(); await page.getByRole('button', { name: 'Verstanden', exact: true }).click()
+  await expect(async () => { await sprich(page, ms); await expect(page.locator('.kanal')).not.toContainText(`${wer} wartet auf Antwort`, { timeout: 300 }); await expect(page.locator('.funklog')).toContainText('Du Verstanden', { timeout: 300 }) }).toPass({ timeout: 20000 })
+}
 const leertaste = async (page: Page, ms: number) => { await expect(page.locator('.sprechtaste')).toContainText('Sprechen', { timeout: 15000 }); await page.keyboard.down('Space'); await page.waitForTimeout(ms); await page.keyboard.up('Space') }
 
 test('Tour: Mitmach-Schritte gehen erst nach der Aufgabe weiter', async ({ page, baseURL }, info) => {
@@ -25,11 +30,11 @@ test('Tour: Mitmach-Schritte gehen erst nach der Aufgabe weiter', async ({ page,
   await page.getByRole('button', { name: /Tour starten/ }).click()
   const karte = page.getByRole('dialog', { name: 'Tour' }), weiter = karte.getByRole('button', { name: 'Weiter' })
   for (let i = 0; i < 4; i++) await weiter.click()
-  await expect(karte).toContainText('Schritt 5 von 9'); await expect(weiter).toBeDisabled()
+  await expect(karte).toContainText('Schritt 5 von 10'); await expect(weiter).toBeDisabled()
   const uhr = await page.locator('.uhr').textContent()
   await leertaste(page, 1000)
   await expect(page.locator('.funklog')).toContainText(/Adler 200, Lindner … bar/, { timeout: 15000 })
-  await expect(karte).toContainText('Schritt 6 von 9', { timeout: 20000 })
+  await expect(karte).toContainText('Schritt 6 von 10', { timeout: 20000 })
   // Markiert ist genau die Taste, die dran ist, und die Tourkarte verdeckt das Funkgerät nicht
   const markiert = async (name: string) => {
     const taste = page.getByRole('button', { name }), mitte = async (l: typeof taste) => { const b = (await l.boundingBox())!; return [Math.round(b.x + b.width / 2), Math.round(b.y + b.height / 2)] }
@@ -40,12 +45,17 @@ test('Tour: Mitmach-Schritte gehen erst nach der Aufgabe weiter', async ({ page,
   await markiert('Bitte wiederholen'); await page.screenshot({ path: info.outputPath('tour6.png') })
   await page.getByRole('button', { name: 'Bitte wiederholen' }).click(); await markiert('Sprechen'); await page.screenshot({ path: info.outputPath('tour6b.png') }); await leertaste(page, 1000)
   await expect(page.locator('.funklog')).toContainText('Lindner eins-neun-null', { timeout: 15000 })
-  await expect(karte).toContainText('Schritt 7 von 9', { timeout: 20000 })
+  await expect(karte).toContainText('Schritt 7 von 10', { timeout: 20000 })
+  await expect(page.locator('.kanal')).toContainText('Wassertrupp wartet auf Antwort')
+  await markiert('Verstanden'); await page.screenshot({ path: info.outputPath('tour7a.png') })
+  await page.getByRole('button', { name: 'Verstanden', exact: true }).click(); await markiert('Sprechen'); await leertaste(page, 1000)
+  await expect(page.locator('.kanal')).toContainText('Kanal frei')
+  await expect(karte).toContainText('Schritt 8 von 10', { timeout: 20000 })
   await page.locator('[data-tour="karte-2"]').getByRole('button', { name: 'Abfrage' }).click()
   await page.screenshot({ path: info.outputPath('tour7.png') })
   await page.getByRole('button', { name: 'Periodische Abfrage' }).click(); await page.screenshot({ path: info.outputPath('tour7b.png') })
   await page.getByRole('button', { name: '190', exact: true }).click()
-  await expect(karte).toContainText('Schritt 8 von 9'); await weiter.click(); await karte.getByRole('button', { name: 'Fertig' }).click()
+  await expect(karte).toContainText('Schritt 9 von 10'); await weiter.click(); await karte.getByRole('button', { name: 'Fertig' }).click()
   expect(uhr).toBe('09:35:00')
   await expect(page.getByRole('button', { name: 'Einsatz starten' })).toBeVisible()
 })
@@ -70,14 +80,17 @@ test('Szenario 1 komplett über die Oberfläche bis zur Auswertung', async ({ pa
     await page.getByRole('button', { name: 'Übersicht', exact: true }).click(); await expect(karte(n)).toContainText(`${ruf} - 40/1`)
   }
   await expect(log).toContainText('Berger 300, Kern 300')
+  await expect(page.locator('.kanal')).toContainText('Angriffstrupp wartet auf Antwort')
+  await verstanden(page, 'Angriffstrupp')
+  await expect(log).toContainText('Voss', { timeout: 20000 }); await verstanden(page, 'Sicherheitstrupp')
   await lege(1, 'Angriffstrupp', ['Berger', 'Kern'], '300', false)
   await lege(2, 'Sicherheitstrupp', ['Voss', 'Haas'], '290', true)
-  await expect(log).toContainText('Angeschlossen', { timeout: 20000 }); await karte(1).getByRole('button', { name: 'Start' }).click()
+  await expect(log).toContainText('Angeschlossen', { timeout: 20000 }); await karte(1).getByRole('button', { name: 'Start' }).click(); await verstanden(page, 'Angriffstrupp')
   await expect(karte(1)).toContainText('Im Einsatz')
   await expect(log).toContainText('Einsatzziel erreicht', { timeout: 30000 })
   const ziel = Math.min(...(await log.textContent())!.match(/erreicht\. \w+ (\d+), \w+ (\d+)/)!.slice(1).map(Number))
   const trage = async (art: string, druck: number) => { await karte(1).getByRole('button', { name: 'Abfrage' }).click(); await page.getByRole('button', { name: art, exact: true }).click(); await page.getByRole('button', { name: String(druck), exact: true }).click(); const t = page.getByRole('button', { name: 'Trotzdem übernehmen' }); if (await t.isVisible()) await t.click(); await expect(page.getByRole('list', { name: 'Historie' }).locator('li').first()).toContainText(`${druck} bar`) }
-  await trage('Einsatzziel erreicht', ziel); await expect(karte(1)).toContainText('Rückzug bei')
+  await trage('Einsatzziel erreicht', ziel); await expect(karte(1)).toContainText('Rückzug bei'); await verstanden(page, 'Angriffstrupp')
   await page.getByRole('button', { name: 'Angriffstrupp', exact: true }).click()
   const alarm = page.getByRole('alertdialog').filter({ hasText: 'Eine Abfrage des Trupps 1 ist fällig!' })
   await expect(alarm).toBeVisible({ timeout: 30000 })
@@ -91,9 +104,10 @@ test('Szenario 1 komplett über die Oberfläche bis zur Auswertung', async ({ pa
   await page.getByRole('button', { name: 'Rückzug antreten' }).click(); await sprich(page, 200)
   await expect(log).toContainText('treten den Rückzug an', { timeout: 15000 })
   const r = Math.min(...(await log.textContent())!.match(/Rückzug an\. \w+ (\d+), \w+ (\d+)/)!.slice(1).map(Number))
-  await trage('Rückzug angetreten', r); await expect(karte(1)).toContainText('Im Rückzug')
+  await verstanden(page, 'Angriffstrupp'); await trage('Rückzug angetreten', r); await expect(karte(1)).toContainText('Im Rückzug')
   await expect(log).toContainText('legen ab', { timeout: 30000 })
   const e = Math.min(...(await log.textContent())!.match(/legen ab\. \w+ (\d+), \w+ (\d+)/)!.slice(1).map(Number))
+  await verstanden(page, 'Angriffstrupp')
   await page.getByRole('button', { name: 'Trupp beenden' }).click(); await page.getByRole('dialog').getByRole('button', { name: 'Beenden' }).click(); await page.getByRole('button', { name: String(e), exact: true }).click()
   await page.getByRole('button', { name: 'Zur Auswertung' }).click({ timeout: 30000 })
   await expect(page.locator('.urteil')).toContainText('Bestanden'); await expect(page.locator('.punkte')).toContainText('5 von 5')
@@ -121,7 +135,7 @@ test('Passt ohne Scrollen auf 1366 × 768', async ({ page, baseURL }, info) => {
 })
 
 test('Tempo: ruhige Zeiten laufen schneller, bei Funk und beim Eintragen läuft die Uhr normal', async ({ page, baseURL }, info) => {
-  test.setTimeout(100000)
+  test.setTimeout(120000)
   await page.setViewportSize({ width: 1366, height: 768 }); await oeffne(page, baseURL!)
   await page.getByRole('button', { name: 'Einsatz starten' }).click(); await page.getByRole('button', { name: 'Überwachung übernehmen' }).click()
   const log = page.locator('.funklog'), uhr = page.locator('.uhr')
@@ -130,8 +144,12 @@ test('Tempo: ruhige Zeiten laufen schneller, bei Funk und beim Eintragen läuft 
   await page.getByRole('button', { name: '10-faches Tempo' }).click()
   await expect(log).toContainText('Berger 300, Kern 300', { timeout: 8000 })
   await expect(uhr).not.toHaveClass(/schnell/); expect(await messe(3000)).toBeLessThan(1.6)
+  await verstanden(page, 'Angriffstrupp', 900)
   // Offene Eingabe hält die Uhr normal
   await expect(log).toContainText('Voss', { timeout: 30000 })
+  // Solange jemand auf Antwort wartet, wird nicht vorgespult
+  await page.waitForTimeout(13000); await expect(uhr).not.toHaveClass(/schnell/); await expect(page.getByRole('button', { name: 'Sicherheitstrupp', exact: true })).toHaveClass(/ruft/)
+  await page.screenshot({ path: info.outputPath('ruft.png') }); await verstanden(page, 'Sicherheitstrupp', 900)
   await page.getByRole('button', { name: 'Trupp anlegen', exact: true }).click(); await page.waitForTimeout(13000)
   await expect(uhr).not.toHaveClass(/schnell/); expect(await messe(3000)).toBeLessThan(1.6)
   await page.getByRole('button', { name: 'Löschen' }).click(); await page.getByRole('button', { name: 'Trupp löschen' }).click()

@@ -109,7 +109,7 @@ export const useLaden = create<Laden>()((set, get) => {
     if (sim.sendet || sim.nutzerSeit !== null) aktiv = jetzt
     // Vorgespult wird nur, was still ist. Entschieden wird allein nach dem, was der Übende hört und sieht, sonst verriete die Uhr etwas.
     const b = get().blatt, legtAn = b.art === 'trupp' && b.reiter === 'truppdaten' && sitzung.tafel.trupps.some((t) => t.id === b.id && t.status === 'bereit')
-    const still = !sim.ende && jetzt - aktiv > RUHE_MS && !get().eingabe && !legtAn && !sitzung.tafel.trupps.some((t) => t.alarm && !t.alarm.bestaetigt)
+    const still = !sim.ende && !sim.offen.length && jetzt - aktiv > RUHE_MS && !get().eingabe && !legtAn && !sitzung.tafel.trupps.some((t) => t.alarm && !t.alarm.bestaetigt)
     const vorspulen = ueben && testTempo === 1 && get().tour === null && get().tempo > 1 && still
     const r = vorspulen ? spule(sitzung, dt * get().tempo) : { ...ticke(sitzung, dt * (ueben ? testTempo : 1)), ruhig: false }
     // Ein Mayday muss in 10 Sekunden bestätigt sein: Ab jetzt wieder normal, bis der Übende selbst umstellt
@@ -191,7 +191,10 @@ export const useLaden = create<Laden>()((set, get) => {
       const bezug = funk.bezug ?? undefined
       const wen = funk.an === 'gf' ? bezug : funk.an
       const tt = s.tafel.trupps.find((t) => wen && t.rufname === RUFNAMEN[wen])
-      const druck = (funk.art === 'verstanden' || funk.art === 'gf_stand') && tt && tt.status !== 'bereit' ? letzterDruck(tt) : null
+      // „Verstanden“ nennt den Druck nur, wenn er zur letzten Meldung gehört. Sonst läse der Übende einen alten Wert zurück.
+      const gemeldet = s.protokoll.eintraege.filter((e) => e.quelle === 'sim' && e.e.typ === 'funk' && e.e.spruch.von === wen).at(-1)
+      const passt = gemeldet?.quelle === 'sim' && gemeldet.e.typ === 'funk' && !!gemeldet.e.spruch.werte && !!tt?.eintraege.some((e) => e.druck !== undefined && e.t >= gemeldet.t)
+      const druck = (funk.art === 'gf_stand' || (funk.art === 'verstanden' && passt)) && tt && tt.status !== 'bereit' ? letzterDruck(tt) : null
       const r = funke(s, { typ: 'taste_los', nachricht: { an: funk.an, art: funk.art, druck, ...(bezug && (funk.an === 'gf' || funk.art === 'rettung') ? { bezug } : {}) } })
       set({ sitzung: r.sitzung, spricht: false }); klinge(r.events); audio.tasteLos()
       const meiner = r.events.find((e) => e.typ === 'funk' && e.spruch.von === 'du'), lauf = durchgang

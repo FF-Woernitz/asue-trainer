@@ -186,7 +186,7 @@ export function werteAus(p: Protokoll): Bericht {
   }
   for (const s of sim('stumm')) {
     const g = sim('stumm_gemeldet').find((x) => x.e.trupp === s.e.trupp)
-    const rufe = gesendet.filter((x) => x.f.an === s.e.trupp && x.t > s.t && (!g || x.t <= g.t))
+    const rufe = gesendet.filter((x) => x.f.an === s.e.trupp && x.f.art !== 'verstanden' && x.t > s.t && (!g || x.t <= g.t))
     if ((!g || g.e.selbst) && rufe.length) melde({ t: rufe[0]!.t, trupp: s.e.trupp, kritisch: false, gewicht: 60, titel: `Funkstille ${beim(s.e.trupp)} nicht gemeldet`, folge: 'Der Gruppenführer wusste nicht, dass ein Trupp nicht mehr antwortet.', richtig: 'Ruf zwei Mal. Kommt nichts, melde es sofort dem Gruppenführer.' })
     else if (!rufe.length) melde({ t: s.t, trupp: s.e.trupp, kritisch: false, gewicht: 60, titel: `Funkstille ${beim(s.e.trupp)} nicht bemerkt`, folge: 'Der Trupp antwortete nicht mehr, und du hast ihn nicht gerufen.', richtig: 'Frag jeden Trupp zu den festen Zeiten ab, dann fällt Funkstille auf.' })
   }
@@ -255,11 +255,14 @@ export function werteAus(p: Protokoll): Bericht {
     pflicht(namenOk && gleich(tt.fahrzeug, tr.fahrzeug), () => ({ t: angemeldet, trupp: id, titel: `Stammdaten ${beim(id)} stimmen nicht`, folge: 'Namen oder Fahrzeug passen nicht zum Namensschild.', richtig: 'Vergleich Namen und Fahrzeug mit den Namensschildern.' }))
     if (tr.sicherheit || tr.reserve) pflicht(tt.sicherheit, () => ({ t: angemeldet, trupp: id, titel: 'Sicherheitstrupp nicht gekennzeichnet', folge: 'Auf der Tafel war nicht zu sehen, wer als Sicherheitstrupp bereitsteht.', richtig: 'Setz beim Anlegen den Haken „Sicherheitstrupp“.' }))
     if (start === null) continue
-    pflicht(tt.startUm !== null && Math.abs(tt.startUm - start) <= A.startzeitToleranzSek, () => ({ t: start, trupp: id, titel: `Startzeit ${beim(id)} ${tt.startUm === null ? 'fehlt' : 'stimmt nicht'}`, folge: tt.startUm === null ? 'Der Trupp war drin, aber auf der Tafel nie gestartet.' : `Du hast ihn ${mmss(Math.abs(tt.startUm - start))} Minuten ${tt.startUm > start ? 'zu spät' : 'zu früh'} gestartet.`, richtig: 'Drück Start, sobald der Trupp „angeschlossen“ meldet.' }), 38)
+    // War der Kanal belegt, kam „Angeschlossen“ später an. Die Frist läuft erst, wenn es zu hören war.
+    const gehoert = gesagt(id).find((x) => x.f.art === 'angeschlossen' && x.t >= start)?.t ?? start
+    pflicht(tt.startUm !== null && tt.startUm >= start - A.startzeitToleranzSek && tt.startUm <= gehoert + A.startzeitToleranzSek, () => ({ t: start, trupp: id, titel: `Startzeit ${beim(id)} ${tt.startUm === null ? 'fehlt' : 'stimmt nicht'}`, folge: tt.startUm === null ? 'Der Trupp war drin, aber auf der Tafel nie gestartet.' : `Du hast ihn ${mmss(Math.abs(tt.startUm - start))} Minuten ${tt.startUm > start ? 'zu spät' : 'zu früh'} gestartet.`, richtig: 'Drück Start, sobald der Trupp „angeschlossen“ meldet.' }), 38)
     const zielGemeldet = gesagt(id).some((x) => x.f.art === 'ziel' || x.f.art === 'beim_trupp' || x.f.teile.some((b) => b.k === 'ziel'))
     if (zielGemeldet) pflicht(tt.eintraege.some((e) => e.art === 'ziel'), () => ({ t: phaseUm(id, 'arbeit') ?? start, trupp: id, titel: `„Einsatzziel erreicht“ ${beim(id)} fehlt`, folge: 'Ohne diesen Eintrag kennt die Tafel den Rückzugsdruck nicht.', richtig: 'Trag „Einsatzziel erreicht“ mit dem niedrigsten Druck sofort ein.' }), 42)
     const zurueck = phasen.find((x) => x.e.trupp === id && x.e.phase === 'rueckweg' && x.t >= start)?.t
-    if (zurueck !== undefined && notfallUm(id) === null && stummUm(id) === null) pflicht(tt.eintraege.some((e) => e.art === 'rueckzug'), () => ({ t: zurueck, trupp: id, titel: `Rückzug ${beim(id)} nicht eingetragen`, folge: 'Auf der Tafel war nicht zu sehen, dass der Trupp zurückgeht.', richtig: 'Trag den Beginn des Rückzugs mit Druck ein.' }))
+    const rueckzugGemeldet = gesagt(id).some((x) => x.t >= start && ['rueckzug_ja', 'rueckzug_selbst', 'auftrag_fertig', 'restdruck'].includes(x.f.art))
+    if (zurueck !== undefined && rueckzugGemeldet && notfallUm(id) === null && stummUm(id) === null) pflicht(tt.eintraege.some((e) => e.art === 'rueckzug'), () => ({ t: zurueck, trupp: id, titel: `Rückzug ${beim(id)} nicht eingetragen`, folge: 'Auf der Tafel war nicht zu sehen, dass der Trupp zurückgeht.', richtig: 'Trag den Beginn des Rückzugs mit Druck ein.' }))
     if (phaseUm(id, 'draussen') !== null) pflicht(tt.status === 'fertig', () => ({ t: phaseUm(id, 'draussen')!, trupp: id, titel: `${name(id)} nicht abgemeldet`, folge: 'Der Trupp war draußen, stand aber weiter im Einsatz.', richtig: 'Beende den Trupp mit dem Enddruck, sobald er sich draußen meldet.' }), 20)
     const schwach = sim('phase').find((x) => x.e.trupp === id && x.e.phase === 'anmarsch' && x.t === start)
     if (schwach && Math.floor(schwach.e.druck / 10) * 10 < profil.mindestStartdruck) { startOk = false; startText = `${name(id)} mit ${Math.floor(schwach.e.druck / 10) * 10} bar`; melde({ t: start, trupp: id, kritisch: true, gewicht: 96, titel: `${Der(id)} ging mit zu wenig Luft vor`, folge: `Mit weniger als ${profil.mindestStartdruck} bar ist das Gerät nicht einsatzbereit.`, richtig: `Sende „${TASTE_TAUSCHEN}“, bevor der Trupp vorgeht.` }) }
@@ -267,7 +270,8 @@ export function werteAus(p: Protokoll): Bericht {
 
   // ---- 7. Unklare Meldung nachgefragt
   let uSoll = 0, uOk = 0
-  for (const x of funk.filter((y) => y.f.unklar)) {
+  // Ruft der Trupp dieselbe Meldung noch einmal, zählt sie nur ein Mal
+  for (const x of funk.filter((y) => y.f.unklar && !funk.some((z) => z.f.erneut === y.f.nr))) {
     uSoll++
     const id = x.f.von as RufId, ende = x.t + x.f.dauer
     if (gesendet.some((y) => y.f.an === id && ['wiederholen', 'druckabfrage'].includes(y.f.art) && y.t > ende - 1 && y.t - ende <= A.nachfrageFristSek)) uOk++
@@ -292,13 +296,20 @@ export function werteAus(p: Protokoll): Bericht {
   }
   if (verstoesse > 1) melde({ t: sim('sperrton')[0]!.t, kritisch: false, gewicht: 10, titel: 'Bei belegtem Kanal gesprochen', folge: `${verstoesse} Mal kam der Sperrton, deine Meldung ging nicht raus.`, richtig: 'Hör erst zu und drück, wenn der Kanal frei ist.' })
 
+  // Blieb eine Meldung ohne Antwort, musste der Trupp nachrufen. Kam ein Mayday dazwischen, ist das kein Fehler.
+  const nachrufe = funk.filter((x) => x.f.erneut !== undefined && x.f.von !== 'gf').filter((x) => {
+    const davor = funk.find((y) => y.f.nr === x.f.erneut)!
+    return davor.f.erneut === undefined && !sim('mayday').some((m) => m.t >= davor.t && m.t <= x.t)
+  })
+  if (nachrufe.length > 1) melde({ t: nachrufe[0]!.t, kritisch: false, gewicht: 32, funkNr: nachrufe[0]!.f.nr, titel: 'Trupps mussten nachrufen', folge: `${nachrufe.length} Meldungen blieben zu lange ohne Antwort. Solange war der Kanal für alle anderen blockiert.`, richtig: 'Antworte sofort auf jede Meldung: „Verstanden“ oder „Bitte wiederholen“.' })
+
   const g = B.gewichte
   const anteil = (a: number, n: number, m: number) => (n === 0 ? m : Math.round((a / n) * m))
   const gab = eingesetzt.length > 0
   const pAbfr = gab ? anteil(ist, soll, g.abfragen) : 0, pEin = eSoll ? anteil(eOk, eSoll, g.eintraege) : 0
   const pPfl = pSoll ? anteil(pOk, pSoll, g.pflichtdaten) : 0, pNach = gab ? anteil(uOk, uSoll, g.nachgefragt) : 0
-  const pFunk = gab ? Math.max(0, g.funk - Math.max(0, verstoesse - 1) * A.abzugFunkverstoss - offen * A.abzugOffeneFrage - luecken * A.abzugLuecke) : 0
-  const funkText = [verstoesse > 1 && `${verstoesse} Mal Sperrton`, offen && `${offen} offen`, luecken && `${luecken} Lücke${luecken > 1 ? 'n' : ''}`].filter(Boolean).join(', ') || 'in Ordnung'
+  const pFunk = gab ? Math.max(0, g.funk - (Math.max(0, verstoesse - 1) + Math.max(0, nachrufe.length - 1)) * A.abzugFunkverstoss - offen * A.abzugOffeneFrage - luecken * A.abzugLuecke) : 0
+  const funkText = [verstoesse > 1 && `${verstoesse} Mal Sperrton`, nachrufe.length > 1 && `${nachrufe.length} Nachrufe`, offen && `${offen} offen`, luecken && `${luecken} Lücke${luecken > 1 ? 'n' : ''}`].filter(Boolean).join(', ') || 'in Ordnung'
   const kriterien: Kriterium[] = [
     { id: 'rueckzug', titel: 'Rückzug rechtzeitig', ergebnis: gab ? rueckzugText : 'kein Trupp im Einsatz', punkte: 0, max: 0, kritisch: true, ok: rueckzugOk },
     { id: 'mayday', titel: 'Mayday bestätigt und gemeldet', ergebnis: maydayText, punkte: 0, max: 0, kritisch: true, ok: maydayOk },

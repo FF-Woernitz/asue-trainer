@@ -19,7 +19,7 @@ Als Text erscheint dein Funk nur, wenn der Trainer über `start-mit-transkriptio
 
 ## Tempo
 
-Im Modus Üben stellst du oben 2×, 5× oder 10× ein. Schneller laufen nur ruhige Zeiten. Bei Funk, Alarm, offener Eingabe und acht Sekunden danach läuft die Uhr normal. Ein Mayday stellt auf 1× zurück. In der Prüfung gibt es kein Tempo.
+Im Modus Üben stellst du oben 2×, 5× oder 10× ein. Schneller laufen nur ruhige Zeiten. Bei Funk, Alarm, offener Eingabe und acht Sekunden danach läuft die Uhr normal, ebenso solange ein Trupp auf Antwort wartet. Ein Mayday stellt auf 1× zurück. In der Prüfung gibt es kein Tempo.
 
 ## Prüfen
 
@@ -37,7 +37,7 @@ Im Modus Üben stellst du oben 2×, 5× oder 10× ein. Schneller laufen nur ruhi
 | Ordner | Inhalt |
 |---|---|
 | `src/sim` | Simulationskern: Luft, Truppverhalten, Funkkanal |
-| `src/rules` | Regelprofil FwDV 7, Schwierigkeit, Bewertungsgrenzen (JSON, ohne Code änderbar) |
+| `src/rules` | Regelprofil FwDV 7, Schwierigkeit, Funkablauf, Bewertungsgrenzen (JSON, ohne Code änderbar) |
 | `src/tafel` | Logik der Tafel |
 | `src/radio` | Satzbausteine, Stimmen, Funkklang |
 | `src/scoring` | Protokoll, Auswertung, Hinweise |

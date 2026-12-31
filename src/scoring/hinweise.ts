@@ -23,8 +23,12 @@ export function hinweise(p: Protokoll, tafel: Tafel, t: number, stellung: Stellu
 
   for (const { id } of p.durchgang.trupps) {
     const rufe = funk.filter((x) => x.f.von === id)
-    const letzter = rufe.at(-1)
-    if (!letzter) continue
+    const juengster = rufe.at(-1)
+    if (!juengster) continue
+    // Ruft der Trupp dieselbe Meldung noch einmal, zählt die Zeit ab dem ersten Mal
+    let erster = juengster
+    while (erster.f.erneut !== undefined) erster = rufe.find((x) => x.f.nr === erster.f.erneut)!
+    const letzter = { t: erster.t, f: juengster.f }
     const ende = letzter.t + letzter.f.dauer, tt = auf(id), wer = n(id)
     const mayday = rufe.find((x) => x.f.art === 'mayday')
     if (mayday) {
@@ -32,6 +36,7 @@ export function hinweise(p: Protokoll, tafel: Tafel, t: number, stellung: Stellu
       if (!sim.some((x) => x.e.typ === 'mayday_bestaetigt' && x.e.trupp === id)) { sag(`mb-${id}`, 100, me, `Mayday vom ${wer}: Kanal nehmen und „Mayday bestätigen“ senden.`, stellung ? 8 : 0); continue }
       if (!sim.some((x) => x.e.typ === 'mayday_gemeldet' && x.e.trupp === id)) sag(`mg-${id}`, 95, me, p.durchgang.rolle === 'gf' ? 'Schick jetzt den Sicherheitstrupp zur Rettung vor.' : 'Melde den Mayday jetzt dem Gruppenführer.', stellung ? 20 : 0)
     }
+    if (letzter.f.art !== 'mayday' && !letzter.f.unklar && letzter.f.teile.at(-1)?.k === 'kommen' && !gesendet.some((x) => x.f.an === id && x.t > letzter.t)) sag(`antwort-${id}`, 74, ende, `${wer} wartet auf deine Antwort. Sende „Verstanden“, sonst ruft er wieder.`, stellung ? 20 : 2)
     if (!tt) { sag(`neu-${id}`, 50, ende, `${wer} hat sich angemeldet. Leg ihn links mit + an.`); continue }
     if (tt.status === 'fertig') continue
     const niedrig = letzter.f.werte ? Math.min(...letzter.f.werte.map((w) => w.druck)) : null
@@ -55,7 +60,7 @@ export function hinweise(p: Protokoll, tafel: Tafel, t: number, stellung: Stellu
     }
     if (warnungVorZiel(tafel, tt) === 'umkehren') sag(`umkehr-${id}`, 78, c?.t ?? t, `Der ${wer} muss bei ${letzterDruck(tt)} bar umkehren, auch ohne das Ziel erreicht zu haben.`, 0)
     if (tt.naechsteAbfrage !== null && t < tt.naechsteAbfrage && stellung === 0) sag(`bald-${id}`, 30, tt.naechsteAbfrage - 45, `Gleich ist die Druckabfrage beim ${wer} fällig.`, 0)
-    const rufOhne = gesendet.filter((x) => x.f.an === id && x.t > letzter.t)
+    const rufOhne = gesendet.filter((x) => x.f.an === id && x.f.art !== 'verstanden' && x.t > letzter.t)
     if (rufOhne.length === 1) sag(`ruf1-${id}`, 65, rufOhne[0]!.t, `${wer} antwortet nicht. Ruf ihn noch einmal.`, stellung ? 25 : 12)
     if (rufOhne.length >= 2 && p.durchgang.rolle === 'asue' && !gesendet.some((x) => x.f.art === 'gf_keine_antwort' && x.f.bezug === id)) sag(`ruf2-${id}`, 90, rufOhne[1]!.t, `Zwei Rufe ohne Antwort: Melde das dem Gruppenführer.`, stellung ? 25 : 10)
   }

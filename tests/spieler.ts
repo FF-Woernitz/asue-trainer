@@ -16,7 +16,7 @@ export function optionen(id: string, mehr: Partial<SitzungsOptionen> = {}): Sitz
  * Automatischer Übender. Er sieht nur Funksprüche und die Tafel, nie den wahren Druck.
  * gut: macht alles richtig · schlampig: vergisst Abfragen und trägt falsch ein · gefaehrlich: holt niemanden raus.
  */
-export function spiele(o: SitzungsOptionen, art: Art = 'gut', max = 5400, tauschtFlaschen = true, rueckzug = { puffer: 10, verzug: 0 }): Sitzung {
+export function spiele(o: SitzungsOptionen, art: Art = 'gut', max = 5400, tauschtFlaschen = true, rueckzug = { puffer: 10, verzug: 0 }, antwortet = true): Sitzung {
   const spaeter: { bei: number; n: Nachricht }[] = []
   let s = neueSitzung(o)
   const zuSenden: { n: Nachricht; prio: number }[] = []
@@ -29,7 +29,13 @@ export function spiele(o: SitzungsOptionen, art: Art = 'gut', max = 5400, tausch
   const tu = (a: Parameters<typeof bediene>[1]) => { s = bediene(s, a).sitzung }
   const sende = (n: Nachricht, prio = 1) => { if (!zuSenden.some((x) => x.n.an === n.an && x.n.art === n.art && x.n.bezug === n.bezug)) zuSenden.push({ n, prio }) }
 
+  /** Jede Meldung mit „Kommen“ bekommt eine Antwort. Ist für den Trupp schon etwas anderes vorgemerkt, reicht das. */
   const hoere = (f: Funkspruch) => {
+    if (f.erneut === undefined) verarbeite(f)
+    const an = f.von as RufId | 'gf'
+    if (antwortet && f.von !== 'fremd' && f.art !== 'mayday' && f.teile.at(-1)?.k === 'kommen' && !zuSenden.some((x) => x.n.an === an)) sende({ an, art: 'verstanden' }, 45)
+  }
+  const verarbeite = (f: Funkspruch) => {
     const id = f.von as RufId
     if (f.von === 'gf') { if (f.art === 'gf_frage' && art === 'gut') sende({ an: 'gf', art: 'gf_stand', bezug: f.bezug!, druck: 0 }, 5); return }
     if (f.von === 'fremd' || f.von === 'du') return

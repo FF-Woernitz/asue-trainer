@@ -1,6 +1,7 @@
 import profilJson from './fwdv7-standard.json'
 import schwierigkeitJson from './schwierigkeit.json'
 import bewertungJson from './bewertung.json'
+import funkJson from './funk.json'
 
 export type Geraetetyp = 'einfach' | 'doppelt' | 'regeneration'
 export type Timerart = 'fest' | 'nach_eingabe'
@@ -30,6 +31,8 @@ export const FWDV7 = profilJson as Regelprofil
 export const TASTE_TAUSCHEN = 'Startdruck zu niedrig: Flaschen tauschen'
 export const SCHWIERIGKEIT = schwierigkeitJson
 export const BEWERTUNG = bewertungJson
+/** rueckruf: so lange wartet ein Trupp auf Antwort, bevor er wieder ruft. antwortWarten: so lange bleibt der Kanal nach deinem Ruf für die Antwort frei. */
+export const FUNKREGELN = funkJson
 
 /** Rückzugsdruck = max(Untergrenze, 2 × Verbrauch auf dem Hinweg) */
 export function rueckzugsdruck(anfang: number, ziel: number, p: Regelprofil = FWDV7): number {

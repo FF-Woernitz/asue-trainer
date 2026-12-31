@@ -31,6 +31,8 @@ export function Funkgeraet() {
   const bekannt = d.trupps.map((t) => t.id).filter((id, i) => i === 0 || s.sim.steht || sprueche.some((x) => x.f.von === id))
   const empf: (RufId | 'gf')[] = [...bekannt, 'gf']
   const sendet = s.sim.sendet, belegt = !!sendet
+  // Wer auf Antwort wartet, hat den Kanal. Das hat der Übende schon gehört.
+  const ruft = s.sim.offen.at(-1)?.f.von ?? null
   const sek = SCHWIERIGKEIT.wirkung.funktextSekunden[d.schwierigkeit.funktext]
   const sichtbar = (t: number, dauer: number) => funktextAn ?? (sek === null || (sek! > 0 && s.sim.t - t - dauer < sek!))
   const an = funk.an !== 'gf' && !bekannt.includes(funk.an) ? bekannt[0] ?? 'gf' : funk.an
@@ -46,8 +48,8 @@ export function Funkgeraet() {
     <footer className="funk flaeche" data-tour="funk" aria-label="Funkgerät">
       <div className="funklog">
         <div className="kanal">
-          <b className={belegt || spricht ? 'aktiv' : ''}>{funkMeldung ?? (pause ? 'Pause' : spricht ? 'Du sendest' : sendet ? `${sprecherName(sendet.von)} spricht` : 'Kanal frei')}</b>
-          <span className={`pegel ${belegt || spricht ? 'laut' : ''}`} aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} />)}</span>
+          <b className={belegt || spricht || ruft ? 'aktiv' : ''}>{funkMeldung ?? (pause ? 'Pause' : spricht ? 'Du sendest' : sendet ? `${sprecherName(sendet.von)} spricht` : ruft ? `${sprecherName(ruft)} wartet auf Antwort` : 'Kanal frei')}</b>
+          {(belegt || spricht || !ruft) && <span className={`pegel ${belegt || spricht ? 'laut' : ''}`} aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} />)}</span>}
           {d.modus === 'ueben' && <label className="schalter"><input type="checkbox" checked={funktextAn ?? d.schwierigkeit.funktext === 0} onChange={(e) => setze({ funktextAn: e.target.checked })} /><i />Funktext</label>}
         </div>
         <ol aria-live="polite">
@@ -58,7 +60,7 @@ export function Funkgeraet() {
         </ol>
       </div>
       <div className="funkwahl">
-        <div className={`wahlreihe ${empf.length > 7 ? 'viele zweireihig' : empf.length > 4 ? 'viele' : ''}`} role="group" aria-label="Empfänger">{empf.map((e) => { const n = e === 'gf' ? (gfRolle ? 'Bereitstellung' : 'Gruppenführer') : gross(sprecherName(e)); return <button key={e} type="button" aria-label={n} aria-pressed={an === e} onClick={() => waehleFunk({ an: e })}>{trennbar(n)}</button> })}</div>
+        <div className={`wahlreihe ${empf.length > 7 ? 'viele zweireihig' : empf.length > 4 ? 'viele' : ''}`} role="group" aria-label="Empfänger">{empf.map((e) => { const n = e === 'gf' ? (gfRolle ? 'Bereitstellung' : 'Gruppenführer') : gross(sprecherName(e)); return <button key={e} type="button" aria-label={n} className={ruft === e && !belegt ? 'ruft' : ''} aria-pressed={an === e} onClick={() => waehleFunk({ an: e })}>{trennbar(n)}</button> })}</div>
         <div className="meldungen" role="group" aria-label="Meldung">
           {arten.map(([id, text]) => <button key={id} type="button" data-tour={id} className={id.includes('mayday') ? 'mayday' : id === 'tauschen' ? 'zweizeilig' : ''} aria-pressed={funk.art === id} onClick={() => waehleFunk({ art: id })}>{text.replace(': ', ':\n')}</button>)}
           {mitBezug && <label className={`bezug ${an === 'gf' && OHNE_BEZUG.includes(funk.art) ? 'egal' : ''}`}>über<select value={bezug ?? ''} onChange={(e) => waehleFunk({ bezug: e.target.value as RufId })}>{bezugListe.map((id) => <option key={id} value={id}>{sprecherName(id)}</option>)}</select></label>}
