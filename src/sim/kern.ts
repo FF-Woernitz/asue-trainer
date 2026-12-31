@@ -385,6 +385,14 @@ function kanal(s: SimState, aus: Aus) {
 function messe(t: SimTrupp): Messwert[] { return t.mitglieder.map((m) => ({ name: m.name, druck: abgelesen(m.druck) })) }
 const nenne = (w: Messwert[]) => w.flatMap((x) => [b(`name_${x.name}`), b(`zahl_${x.druck}`)])
 
+/** Der ganze Funkspruch noch einmal, nichts verschluckt. Die Drücke kommen zur Sicherheit Ziffer für Ziffer. */
+function mitZiffern(teile: Baustein[], werte: Messwert[]): Baustein[] {
+  const druckteil = (x: Baustein) => /^(name|zahl|ziffer)_/.test(x.k)
+  const von = teile.findIndex((x) => x.k.startsWith('name_')), klar = teile.map((x) => ({ k: x.k }))
+  if (von < 0) return klar // Der Mayday nennt keine Namen
+  return [...klar.slice(0, von), ...werte.flatMap((w) => [b(`name_${w.name}`), ...ziffern(w.druck)]), ...klar.slice(teile.findLastIndex(druckteil) + 1)]
+}
+
 function baue(s: SimState, a: Funkauftrag): Funkspruch | null {
   if (a.von === 'fremd') return spruch(s, 'fremd', 'gf', 'fremd', [b(a.satz!)])
   if (a.von === 'gf') return baueGf(s, a)
@@ -420,7 +428,7 @@ function baue(s: SimState, a: Funkauftrag): Funkspruch | null {
       else if (l.werte) {
         // Bei Ablesefehler oder fehlendem Wert schaut der Trupp noch einmal richtig nach
         werte = l.unklar ? (l.art === 'druck' ? messe(t) : l.werte) : l.werte
-        teile = [hier, ...werte.flatMap((w) => [b(`name_${w.name}`), ...ziffern(w.druck)]), b('kommen')]
+        teile = mitZiffern(l.teile, werte)
       } else teile = l.teile.map((x) => ({ k: x.k }))
       break
     }

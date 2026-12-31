@@ -41,6 +41,21 @@ describe('Kanal', () => {
     let frei = 0
     for (const x of r.events) if (x.e.typ === 'funk') { expect(x.t).toBeGreaterThanOrEqual(frei - 0.3); frei = x.t + x.e.spruch.dauer }
   })
+  test('„Bitte wiederholen“ bringt den ganzen Funkspruch noch einmal, nicht nur die Drücke', () => {
+    const wiederhole = (s: SimState) => { const n = sprich(s, { an: 'at', art: 'wiederholen' }); return { s: n, f: stationen(lauf(n, 8).e)[0]! } }
+    let s = start().s
+    expect(wiederhole(s).f.text).toBe('Atemschutzüberwachung von Angriffstrupp. Wir melden uns an. Berger drei-null-null, Kern zwo-neun-null bar. Kommen.')
+    // Auch beim zweiten Nachfragen
+    const erste = wiederhole(s); expect(wiederhole(lauf(erste.s, 8).s).f.text).toBe(erste.f.text)
+    s = lauf(sprich(s, { an: 'at', art: 'lage' }), 5).s; expect(s.trupps[0]!.letzte!.art).toBe('lage')
+    expect(wiederhole(s).f.text).toBe(s.trupps[0]!.letzte!.text)
+  })
+  test('Der Mayday wird im vollen Wortlaut wiederholt', () => {
+    const o = optionen('mayday'), m = spiele(o).protokoll.eintraege.flatMap((x) => (x.quelle === 'sim' && x.e.typ === 'mayday' ? [{ t: x.t, an: x.e.trupp }] : []))[0]!
+    const s = spiele(o, 'gut', m.t + 1).sim, text = s.trupps.find((x) => x.id === m.an)!.letzte!.text
+    expect(text).toContain('Mayday, mayday, mayday')
+    expect(stationen(lauf(sprich(s, { an: m.an, art: 'wiederholen' }), 8).e)[0]!.text).toBe(text)
+  })
   test('Verstümmelte Meldung ist auf Nachfrage klar', () => {
     let gefunden = 0
     for (let seed = 1; seed < 40 && gefunden < 5; seed++) {
@@ -51,7 +66,7 @@ describe('Kanal', () => {
       s = r.s; while (s.sendet || s.takt < s.freiAb) s = lauf(s, 0.25).s
       s = befehl(s, { typ: 'taste_an' }).state; s = lauf(s, 1).s
       const w = funk(lauf(befehl(s, { typ: 'taste_los', nachricht: { an: 'at', art: 'wiederholen' } }).state, 12).e).find((x) => x.art === 'wiederholung')!
-      expect(w.text).not.toContain('…'); expect(w.werte).toEqual(f.werte)
+      expect(w.text).not.toContain('…'); expect(w.text.split(' Berger')[0]).toBe(f.text.split(' Berger')[0]); expect(w.werte).toEqual(f.werte)
     }
     expect(gefunden).toBe(5)
   })
