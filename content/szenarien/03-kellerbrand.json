@@ -1,0 +1,118 @@
+{
+  "id": "kellerbrand",
+  "nr": 3,
+  "titel": "Kellerbrand",
+  "regelprofil": "fwdv7-standard",
+  "stichwort": "Brand 4, Kellerbrand",
+  "geschoss": "ug",
+  "beginn": "22:40",
+  "seed": 3003,
+  "lage": "Dichter Rauch aus dem Keller, der Treppenraum ist verraucht. Der Weg zum Brandraum ist lang.",
+  "lernziel": "einen frühen Rückzug rechtzeitig zu erkennen",
+  "klang": {
+    "draussen": [
+      "motor",
+      "luefter"
+    ],
+    "einzeln": [
+      "horn"
+    ],
+    "drin": [
+      "feuer",
+      "wasser"
+    ]
+  },
+  "trupps": [
+    {
+      "id": "at",
+      "fahrzeug": "40/1",
+      "ort": "ug",
+      "auftrag": "Brandbekämpfung Keller",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Seidel",
+          "startdruck": 300,
+          "verbrauch": 62
+        },
+        {
+          "name": "Ernst",
+          "startdruck": 300,
+          "verbrauch": 58
+        }
+      ],
+      "anmeldung": 10,
+      "start": {
+        "zeit": 120
+      },
+      "anmarsch": {
+        "dauer": 420,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    },
+    {
+      "id": "wt",
+      "fahrzeug": "40/1",
+      "ort": "ug",
+      "auftrag": "Brandbekämpfung Keller",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Pohl",
+          "startdruck": 290,
+          "verbrauch": 78
+        },
+        {
+          "name": "Winter",
+          "startdruck": 300,
+          "verbrauch": 66
+        }
+      ],
+      "anmeldung": 90,
+      "start": {
+        "trupp": "at",
+        "phase": "anmarsch",
+        "nach": 300
+      },
+      "anmarsch": {
+        "dauer": 480,
+        "last": 1.15
+      },
+      "arbeit": {
+        "last": 1
+      }
+    },
+    {
+      "id": "si",
+      "fahrzeug": "40/1",
+      "sicherheit": true,
+      "ort": "ug",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Sauer",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Roth",
+          "startdruck": 290,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 55,
+      "anmarsch": {
+        "dauer": 300,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    }
+  ],
+  "ereignisse": []
+}

@@ -1,0 +1,256 @@
+{
+  "id": "werkstatt-funkloch",
+  "nr": 13,
+  "titel": "Werkstatt mit Funklöchern",
+  "regelprofil": "fwdv7-standard",
+  "stichwort": "Brand 5, Gewerbebetrieb",
+  "geschoss": "ha",
+  "beginn": "11:05",
+  "seed": 13013,
+  "lage": "In einer Kfz-Werkstatt brennt es. Die Stahlhalle dämpft den Funk, fünf Trupps gehen nacheinander vor.",
+  "lernziel": "bei schlechtem Funk nachzufragen und trotzdem den Überblick zu behalten",
+  "klang": {
+    "draussen": [
+      "motor",
+      "pumpe",
+      "luefter"
+    ],
+    "einzeln": [
+      "glas2",
+      "horn",
+      "balken"
+    ],
+    "drin": [
+      "feuer",
+      "wasser"
+    ]
+  },
+  "trupps": [
+    {
+      "id": "at",
+      "fahrzeug": "40/1",
+      "ort": "ha",
+      "auftrag": "Brandbekämpfung Werkstatt",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Adler",
+          "startdruck": 300,
+          "verbrauch": 56
+        },
+        {
+          "name": "Kern",
+          "startdruck": 300,
+          "verbrauch": 53
+        }
+      ],
+      "anmeldung": 8,
+      "start": {
+        "zeit": 110
+      },
+      "anmarsch": {
+        "dauer": 240,
+        "last": 1.05
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "wt",
+      "fahrzeug": "40/1",
+      "ort": "ha",
+      "auftrag": "Personensuche Büro",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Brandt",
+          "startdruck": 300,
+          "verbrauch": 52
+        },
+        {
+          "name": "Winter",
+          "startdruck": 300,
+          "verbrauch": 55
+        }
+      ],
+      "anmeldung": 50,
+      "start": {
+        "zeit": 230
+      },
+      "anmarsch": {
+        "dauer": 220,
+        "last": 1.05
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "wo_at",
+      "fahrzeug": "Wörnitz 40/1",
+      "ort": "ha",
+      "auftrag": "Brandbekämpfung Werkstatt",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Vogel",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Fuchs",
+          "startdruck": 300,
+          "verbrauch": 58
+        }
+      ],
+      "anmeldung": 170,
+      "start": {
+        "zeit": 360
+      },
+      "anmarsch": {
+        "dauer": 240,
+        "last": 1.05
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "sf_at",
+      "fahrzeug": "Schillingsfürst 40/1",
+      "ort": "ha",
+      "auftrag": "Riegelstellung Lager",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Busch",
+          "startdruck": 300,
+          "verbrauch": 54
+        },
+        {
+          "name": "Franke",
+          "startdruck": 300,
+          "verbrauch": 51
+        }
+      ],
+      "anmeldung": 270,
+      "start": {
+        "zeit": 500
+      },
+      "anmarsch": {
+        "dauer": 230,
+        "last": 1.05
+      },
+      "arbeit": {
+        "last": 1.0,
+        "dauer": 480
+      }
+    },
+    {
+      "id": "sf_wt",
+      "fahrzeug": "Schillingsfürst 40/1",
+      "ort": "ha",
+      "auftrag": "Kontrolle Lager",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Jung",
+          "startdruck": 300,
+          "verbrauch": 53
+        },
+        {
+          "name": "Lorenz",
+          "startdruck": 290,
+          "verbrauch": 56
+        }
+      ],
+      "anmeldung": 310,
+      "start": {
+        "zeit": 640
+      },
+      "anmarsch": {
+        "dauer": 220,
+        "last": 1.05
+      },
+      "arbeit": {
+        "last": 1.0,
+        "dauer": 420
+      }
+    },
+    {
+      "id": "si",
+      "fahrzeug": "40/1",
+      "sicherheit": true,
+      "ort": "ha",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Voss",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Haas",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 85,
+      "anmarsch": {
+        "dauer": 160,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "si2",
+      "fahrzeug": "Wörnitz 40/1",
+      "sicherheit": true,
+      "ort": "ha",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Pohl",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Roth",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 130,
+      "anmarsch": {
+        "dauer": 160,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    }
+  ],
+  "ereignisse": [
+    {
+      "wenn": {
+        "zeit": 430
+      },
+      "typ": "funkstoerung",
+      "stufe": 1,
+      "dauer": 260
+    },
+    {
+      "wenn": {
+        "zeit": 900
+      },
+      "typ": "funkstoerung",
+      "stufe": 2,
+      "dauer": 200
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "id": "tiefgarage",
+  "nr": 9,
+  "titel": "Tiefgarage mit Ablösung",
+  "regelprofil": "fwdv7-standard",
+  "stichwort": "Brand 5, Fahrzeugbrand Tiefgarage",
+  "geschoss": "tg",
+  "beginn": "15:55",
+  "seed": 9009,
+  "lage": "Fahrzeugbrand in einer Tiefgarage. Die Trupps lösen sich ab, zwei Sicherheitstrupps stehen bereit.",
+  "lernziel": "Trupps zu tauschen und sauber zu übergeben",
+  "klang": {
+    "draussen": [
+      "motor",
+      "luefter"
+    ],
+    "einzeln": [
+      "horn"
+    ],
+    "drin": [
+      "feuer",
+      "wasser"
+    ]
+  },
+  "trupps": [
+    {
+      "id": "at",
+      "fahrzeug": "40/1",
+      "ort": "tg",
+      "auftrag": "Brandbekämpfung Tiefgarage",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Berger",
+          "startdruck": 300,
+          "verbrauch": 56
+        },
+        {
+          "name": "Lang",
+          "startdruck": 300,
+          "verbrauch": 58
+        }
+      ],
+      "anmeldung": 8,
+      "start": {
+        "zeit": 150
+      },
+      "anmarsch": {
+        "dauer": 360,
+        "last": 1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    },
+    {
+      "id": "wt",
+      "fahrzeug": "40/1",
+      "ort": "tg",
+      "auftrag": "Menschenrettung Tiefgarage",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Adler",
+          "startdruck": 300,
+          "verbrauch": 60
+        },
+        {
+          "name": "Kern",
+          "startdruck": 300,
+          "verbrauch": 54
+        }
+      ],
+      "anmeldung": 45,
+      "start": {
+        "trupp": "at",
+        "phase": "anmarsch",
+        "nach": 240
+      },
+      "anmarsch": {
+        "dauer": 360,
+        "last": 1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    },
+    {
+      "id": "at2",
+      "fahrzeug": "40/2",
+      "abloesung": true,
+      "ort": "tg",
+      "auftrag": "Ablösung Brandbekämpfung",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Brandt",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Ernst",
+          "startdruck": 300,
+          "verbrauch": 57
+        }
+      ],
+      "anmeldung": 420,
+      "start": {
+        "trupp": "at",
+        "phase": "rueckweg",
+        "nach": 20
+      },
+      "anmarsch": {
+        "dauer": 330,
+        "last": 1
+      },
+      "arbeit": {
+        "last": 1,
+        "dauer": 420
+      }
+    },
+    {
+      "id": "st",
+      "fahrzeug": "40/2",
+      "abloesung": true,
+      "ort": "tg",
+      "auftrag": "Ablösung Menschenrettung",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Pohl",
+          "startdruck": 290,
+          "verbrauch": 56
+        },
+        {
+          "name": "Winter",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 480,
+      "start": {
+        "trupp": "wt",
+        "phase": "rueckweg",
+        "nach": 20
+      },
+      "anmarsch": {
+        "dauer": 330,
+        "last": 1
+      },
+      "arbeit": {
+        "last": 1,
+        "dauer": 420
+      }
+    },
+    {
+      "id": "si",
+      "fahrzeug": "40/1",
+      "sicherheit": true,
+      "ort": "tg",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Voss",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Haas",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 80,
+      "anmarsch": {
+        "dauer": 300,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    },
+    {
+      "id": "si2",
+      "fahrzeug": "40/2",
+      "sicherheit": true,
+      "ort": "tg",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Sauer",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Roth",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 115,
+      "anmarsch": {
+        "dauer": 300,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    }
+  ],
+  "ereignisse": []
+}

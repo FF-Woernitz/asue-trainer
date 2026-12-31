@@ -1,0 +1,130 @@
+{
+  "id": "luft-geht-schneller",
+  "nr": 16,
+  "titel": "Tiefgarage, schwere Arbeit",
+  "regelprofil": "fwdv7-standard",
+  "stichwort": "Brand 5, Fahrzeugbrand Tiefgarage",
+  "geschoss": "tg",
+  "beginn": "01:34",
+  "seed": 16016,
+  "lage": "In einer Tiefgarage brennen zwei Autos. Der Angriffstrupp zieht gefüllte Schläuche weit durch den Rauch.",
+  "lernziel": "hohen Verbrauch zu erkennen, bevor die erste feste Abfrage kommt",
+  "klang": {
+    "draussen": [
+      "motor",
+      "pumpe",
+      "luefter"
+    ],
+    "einzeln": [
+      "horn",
+      "glas",
+      "glas2"
+    ],
+    "drin": [
+      "feuer",
+      "wasser"
+    ]
+  },
+  "trupps": [
+    {
+      "id": "at",
+      "fahrzeug": "40/1",
+      "ort": "tg",
+      "auftrag": "Brandbekämpfung Tiefgarage",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Seidel",
+          "startdruck": 300,
+          "verbrauch": 92
+        },
+        {
+          "name": "Lorenz",
+          "startdruck": 300,
+          "verbrauch": 110
+        }
+      ],
+      "anmeldung": 10,
+      "start": {
+        "zeit": 110
+      },
+      "anmarsch": {
+        "dauer": 170,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "wt",
+      "fahrzeug": "40/1",
+      "ort": "tg",
+      "auftrag": "Brandbekämpfung zweiter Zugang",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Pohl",
+          "startdruck": 300,
+          "verbrauch": 60
+        },
+        {
+          "name": "Jung",
+          "startdruck": 300,
+          "verbrauch": 56
+        }
+      ],
+      "anmeldung": 85,
+      "start": {
+        "trupp": "at",
+        "phase": "anmarsch",
+        "nach": 330
+      },
+      "anmarsch": {
+        "dauer": 150,
+        "last": 1.05
+      },
+      "arbeit": {
+        "last": 1.0,
+        "dauer": 540
+      }
+    },
+    {
+      "id": "si",
+      "fahrzeug": "40/2",
+      "sicherheit": true,
+      "ort": "tg",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Krause",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Dietz",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 50,
+      "anmarsch": {
+        "dauer": 140,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    }
+  ],
+  "ereignisse": [],
+  "vorbild": {
+    "wo": "Köln, Neujahr 2016",
+    "geschehen": "Bei einem Fahrzeugbrand in einer Tiefgarage verlor ein Trupp auf dem Rückweg im dichten Rauch die Orientierung und rief Mayday. Der Sicherheitstrupp brachte alle ins Freie. Ein Feuerwehrmann wurde schwer verletzt.",
+    "ueberwachung": "Die erste Druckabfrage kam erst nach etwa zehn Minuten. Da hatte ein Truppmitglied schon rund 200 bar verbraucht. „Ziel erreicht“ war nicht dokumentiert, und der eingesetzte Sicherheitstrupp wurde gar nicht abgefragt.",
+    "lehre": "Zehn Minuten sind die späteste Abfrage, nicht die früheste. Nach schwerer Arbeit oder langem Weg fragst du eher nach. Die Unfallkommission empfahl eine erste Kontrolle nach spätestens fünf Minuten.",
+    "quelle": "Ständige Unfallkommission der Feuerwehr Köln, Abschlussbericht, über Atemschutzunfaelle.eu",
+    "adresse": "www.atemschutzunfaelle.de/download/Unfaelle/u20160101-koeln-abschlussbericht-suk.pdf"
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "id": "schlechter-funk",
+  "nr": 5,
+  "titel": "Schlechter Funk",
+  "regelprofil": "fwdv7-standard",
+  "stichwort": "Brand 4, Wohnungsbrand",
+  "geschoss": "og",
+  "beginn": "19:20",
+  "seed": 5005,
+  "lage": "Meldungen brechen ab, Silben fehlen. Die Drücke sind oft nur auf Nachfrage zu verstehen.",
+  "lernziel": "nachzufragen und Werte zu wiederholen",
+  "klang": {
+    "draussen": [
+      "motor",
+      "pumpe"
+    ],
+    "einzeln": [
+      "glas2",
+      "horn"
+    ],
+    "drin": [
+      "feuer",
+      "wasser"
+    ]
+  },
+  "trupps": [
+    {
+      "id": "at",
+      "fahrzeug": "40/1",
+      "ort": "og",
+      "auftrag": "Brandbekämpfung 1. OG",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Lindner",
+          "startdruck": 300,
+          "verbrauch": 58
+        },
+        {
+          "name": "Ernst",
+          "startdruck": 290,
+          "verbrauch": 54
+        }
+      ],
+      "anmeldung": 10,
+      "start": {
+        "zeit": 120
+      },
+      "anmarsch": {
+        "dauer": 220,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    },
+    {
+      "id": "wt",
+      "fahrzeug": "40/1",
+      "ort": "og",
+      "auftrag": "Menschenrettung 1. OG",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Haas",
+          "startdruck": 300,
+          "verbrauch": 56
+        },
+        {
+          "name": "Winter",
+          "startdruck": 300,
+          "verbrauch": 60
+        }
+      ],
+      "anmeldung": 85,
+      "start": {
+        "trupp": "at",
+        "phase": "anmarsch",
+        "nach": 300
+      },
+      "anmarsch": {
+        "dauer": 240,
+        "last": 1.05
+      },
+      "arbeit": {
+        "last": 1
+      }
+    },
+    {
+      "id": "si",
+      "fahrzeug": "40/1",
+      "sicherheit": true,
+      "ort": "og",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Berger",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Roth",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 50,
+      "anmarsch": {
+        "dauer": 150,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    }
+  ],
+  "ereignisse": [
+    {
+      "wenn": {
+        "zeit": 200
+      },
+      "typ": "funkstoerung",
+      "stufe": 1,
+      "dauer": 500
+    },
+    {
+      "wenn": {
+        "zeit": 700
+      },
+      "typ": "funkstoerung",
+      "stufe": 2,
+      "dauer": 1500
+    }
+  ]
+}

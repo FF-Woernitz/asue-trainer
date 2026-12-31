@@ -1,0 +1,158 @@
+{
+  "id": "mayday",
+  "nr": 8,
+  "titel": "Mayday",
+  "regelprofil": "fwdv7-standard",
+  "stichwort": "Brand 5, Wohnhausbrand",
+  "geschoss": "og",
+  "beginn": "20:35",
+  "seed": 8008,
+  "lage": "Ein Trupp gerät in Not, während der zweite weiterarbeitet und Luft verbraucht.",
+  "lernziel": "einen Notfall aufzunehmen, ohne den anderen Trupp zu vergessen",
+  "klang": {
+    "draussen": [
+      "motor",
+      "menge"
+    ],
+    "einzeln": [
+      "horn",
+      "balken",
+      "schrei4"
+    ],
+    "drin": [
+      "feuer",
+      "wasser"
+    ]
+  },
+  "trupps": [
+    {
+      "id": "at",
+      "fahrzeug": "40/1",
+      "ort": "og",
+      "auftrag": "Menschenrettung 1. OG",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Berger",
+          "startdruck": 300,
+          "verbrauch": 56
+        },
+        {
+          "name": "Kern",
+          "startdruck": 290,
+          "verbrauch": 54
+        }
+      ],
+      "anmeldung": 10,
+      "start": {
+        "zeit": 110
+      },
+      "anmarsch": {
+        "dauer": 200,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    },
+    {
+      "id": "wt",
+      "fahrzeug": "40/1",
+      "ort": "og",
+      "auftrag": "Brandbekämpfung 1. OG",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Adler",
+          "startdruck": 300,
+          "verbrauch": 56
+        },
+        {
+          "name": "Lindner",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 80,
+      "start": {
+        "trupp": "at",
+        "phase": "anmarsch",
+        "nach": 270
+      },
+      "anmarsch": {
+        "dauer": 210,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    },
+    {
+      "id": "si",
+      "fahrzeug": "40/1",
+      "sicherheit": true,
+      "ort": "og",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Voss",
+          "startdruck": 300,
+          "verbrauch": 58
+        },
+        {
+          "name": "Haas",
+          "startdruck": 300,
+          "verbrauch": 55
+        }
+      ],
+      "anmeldung": 50,
+      "anmarsch": {
+        "dauer": 150,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    },
+    {
+      "id": "st",
+      "fahrzeug": "40/2",
+      "reserve": true,
+      "ort": "og",
+      "auftrag": "Reserve",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Seidel",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Pohl",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 99999,
+      "anmarsch": {
+        "dauer": 150,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    }
+  ],
+  "ereignisse": [
+    {
+      "wenn": {
+        "trupp": "at",
+        "phase": "arbeit",
+        "nach": 510
+      },
+      "typ": "mayday",
+      "trupp": "at"
+    }
+  ]
+}

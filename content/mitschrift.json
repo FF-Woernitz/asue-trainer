@@ -1,0 +1,82 @@
+{
+  "hinweis": "Begriffe, die die Spracherkennung der Mitschrift kennen soll. Namen und Funkrufnamen kommen aus satzbausteine.json dazu. Wichtige Begriffe bekommen mehr Gewicht. Unter 'schreibweise' stehen Verschreiber der Erkennung, die gleich klingen und im Funk sonst nicht vorkommen. Nichts eintragen, was jemand wirklich gesagt haben könnte.",
+  "wichtig": [
+    "Angriffstrupp",
+    "Wassertrupp",
+    "Schlauchtrupp",
+    "Sicherheitstrupp",
+    "Druckabfrage",
+    "Mayday"
+  ],
+  "woerter": [
+    "Atemschutzüberwachung",
+    "Gruppenführer",
+    "Wörnitz",
+    "Schillingsfürst",
+    "Dombühl",
+    "niedrigster Druck",
+    "Einsatzziel",
+    "Rückzug antreten",
+    "Rückzugsdruck",
+    "Flaschen tauschen",
+    "zusammenbleiben",
+    "Bereitstellung",
+    "bar",
+    "kommen",
+    "Ende",
+    "verstanden",
+    "wiederholen"
+  ],
+  "schreibweise": {
+    "Mayday": [
+      "Mayde",
+      "Maide",
+      "Meide",
+      "Mede",
+      "Medede",
+      "Meldee",
+      "Melede",
+      "Melday",
+      "Mailday",
+      "Mehdi",
+      "Me de",
+      "Me die"
+    ],
+    "Druckabfrage": [
+      "Druckerfrage",
+      "Truckerfrage",
+      "Trucker-Frage",
+      "Trucker frage",
+      "Truckabfrage",
+      "Drucker-Frage",
+      "Drucker frage",
+      "Druckab-Frage",
+      "Drugabfrage",
+      "Drug abfrage"
+    ],
+    "Atemschutzüberwachung": [
+      "Artenschutzüberwachung",
+      "Atomschutzüberwachung",
+      "Atenschutzüberwachung",
+      "Atemsschutzüberwachung",
+      "Atlemschutzüberwachung",
+      "Atelschutzüberwachung"
+    ],
+    "Schillingsfürst Wassertrupp": [
+      "Schillings Fürstwassertrupp",
+      "Schillingsfürstwassertrupp"
+    ],
+    "Schillingsfürst Angriffstrupp": [
+      "Schillings Fürstangriffstrupp"
+    ],
+    "Schillingsfürst": [
+      "Schillings Fürst"
+    ],
+    "Angriffstrupp": [
+      "Angrifstrupp"
+    ],
+    "Angriffstrupp niedrigster": [
+      "Angriffstruppniedrigster"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "fwdv7-standard",
+  "titel": "FwDV 7 Standard",
+  "erwarteteEinsatzzeitMin": 30,
+  "druckhinweiseMin": [10, 20],
+  "folgeabstandMin": 10,
+  "abfragetimer": "fest",
+  "abfrageToleranzSek": 60,
+  "mindestStartdruck": 270,
+  "nennfuelldruck": 300,
+  "rueckzugUntergrenze": 50,
+  "rueckwegFaktor": 2,
+  "umkehrAnteilVorZiel": 0.6666667,
+  "warnungVorZielAb": 210,
+  "angenommenerVerbrauch": 50,
+  "restdruckwarner": 55,
+  "flaschenvolumen": { "einfach": 6, "doppelt": 12, "regeneration": null }
+}

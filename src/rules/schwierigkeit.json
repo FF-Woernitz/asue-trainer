@@ -1,0 +1,25 @@
+{
+  "regler": [
+    { "id": "funktext", "titel": "Funktext", "werte": ["An", "5 Sekunden", "Aus"] },
+    { "id": "lautstaerke", "titel": "Lautstärke", "werte": ["Gleich", "Wechselnd", "Stark wechselnd"] },
+    { "id": "stoerungen", "titel": "Störungen", "werte": ["Keine", "Manchmal", "Oft"] },
+    { "id": "umgebung", "titel": "Umgebung", "werte": ["Leise", "Normal", "Laut"] },
+    { "id": "fremdfunk", "titel": "Fremder Funk", "werte": ["Aus", "Wenig", "Viel"] },
+    { "id": "ueberraschungen", "titel": "Überraschungen", "werte": ["Keine", "Eine", "Mehrere"] },
+    { "id": "hinweise", "titel": "Hinweise", "werte": ["An", "Bei Fehlern", "Aus"] }
+  ],
+  "stufen": {
+    "Einsteiger": { "text": "Du liest jeden Funkspruch mit und bekommst Hinweise, bevor etwas schiefgeht.", "werte": [0, 0, 0, 0, 0, 0, 0] },
+    "Geübt": { "text": "Der Funktext verschwindet nach fünf Sekunden, Stimmen sind mal lauter und mal leiser.", "werte": [1, 1, 1, 1, 1, 1, 1] },
+    "Einsatznah": { "text": "Kein Funktext, keine Hinweise, viel Lärm. Du hörst nur, was auch draußen ankommt.", "werte": [2, 2, 2, 2, 2, 2, 2] }
+  },
+  "eigeneText": "Deine eigene Mischung. Stell jeden Punkt einzeln ein.",
+  "wirkung": {
+    "funktextSekunden": [null, 5, 0],
+    "lautstaerkeDb": [0, 6, 12],
+    "unklarWahrscheinlichkeit": [0, 0.25, 0.5],
+    "keineAntwortWahrscheinlichkeit": [0, 0.08, 0.18],
+    "fremdfunkAbstandSek": [null, 190, 80],
+    "anzahlUeberraschungen": [0, 1, 3]
+  }
+}

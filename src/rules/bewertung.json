@@ -1,0 +1,18 @@
+{
+  "hinweis": "Startwerte aus PLAN.md Abschnitt 6. Werte unter 'annahmen' sind eigene Vorschläge und fachlich noch nicht geprüft.",
+  "maydayBestaetigtSek": 10,
+  "maydayGemeldetSek": 30,
+  "maxLueckeMin": 12,
+  "gewichte": { "abfragen": 25, "eintraege": 25, "pflichtdaten": 20, "nachgefragt": 15, "funk": 15 },
+  "annahmen": {
+    "bestandenAbPunkte": 70,
+    "rueckzugToleranzSek": 30,
+    "ohneSicherheitstruppGemeldetSek": 60,
+    "nachfrageFristSek": 90,
+    "antwortFristSek": 60,
+    "startzeitToleranzSek": 60,
+    "abzugFunkverstoss": 3,
+    "abzugOffeneFrage": 3,
+    "abzugLuecke": 5
+  }
+}

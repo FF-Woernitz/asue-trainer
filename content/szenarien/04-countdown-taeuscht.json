@@ -1,0 +1,86 @@
+{
+  "id": "countdown-taeuscht",
+  "nr": 4,
+  "titel": "Der Countdown täuscht",
+  "regelprofil": "fwdv7-standard",
+  "stichwort": "Brand 3, Dachstuhlbrand",
+  "geschoss": "og",
+  "beginn": "17:05",
+  "seed": 4004,
+  "lage": "Der Trupp arbeitet schwer und verbraucht viel mehr Luft als angenommen.",
+  "lernziel": "dem gemeldeten Druck mehr zu glauben als der Uhr",
+  "klang": {
+    "draussen": [
+      "motor",
+      "pumpe"
+    ],
+    "einzeln": [
+      "balken"
+    ],
+    "drin": [
+      "feuer",
+      "wasser"
+    ]
+  },
+  "trupps": [
+    {
+      "id": "at",
+      "fahrzeug": "40/1",
+      "ort": "og",
+      "auftrag": "Brandbekämpfung 1. OG",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Brandt",
+          "startdruck": 300,
+          "verbrauch": 78
+        },
+        {
+          "name": "Lang",
+          "startdruck": 300,
+          "verbrauch": 64
+        }
+      ],
+      "anmeldung": 10,
+      "start": {
+        "zeit": 110
+      },
+      "anmarsch": {
+        "dauer": 240,
+        "last": 0.73
+      },
+      "arbeit": {
+        "last": 1
+      }
+    },
+    {
+      "id": "si",
+      "fahrzeug": "40/1",
+      "sicherheit": true,
+      "ort": "og",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Adler",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Pohl",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 45,
+      "anmarsch": {
+        "dauer": 150,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    }
+  ],
+  "ereignisse": []
+}

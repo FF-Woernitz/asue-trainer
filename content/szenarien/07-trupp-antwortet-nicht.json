@@ -1,0 +1,156 @@
+{
+  "id": "trupp-antwortet-nicht",
+  "nr": 7,
+  "titel": "Trupp antwortet nicht",
+  "regelprofil": "fwdv7-standard",
+  "stichwort": "Brand 4, Brand im Erdgeschoss",
+  "geschoss": "eg",
+  "beginn": "11:10",
+  "seed": 7007,
+  "lage": "Brand im Erdgeschoss einer Werkstatt, zwei Trupps sind im Gebäude. Der Lüfter ist laut, die Verständigung schwierig.",
+  "lernziel": "bei Funkstille schnell und richtig zu handeln",
+  "klang": {
+    "draussen": [
+      "motor",
+      "pumpe"
+    ],
+    "einzeln": [
+      "balken"
+    ],
+    "drin": [
+      "feuer",
+      "wasser"
+    ]
+  },
+  "trupps": [
+    {
+      "id": "at",
+      "fahrzeug": "40/1",
+      "ort": "eg",
+      "auftrag": "Brandbekämpfung EG",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Winter",
+          "startdruck": 300,
+          "verbrauch": 56
+        },
+        {
+          "name": "Sauer",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 10,
+      "start": {
+        "zeit": 110
+      },
+      "anmarsch": {
+        "dauer": 150,
+        "last": 1.15
+      },
+      "arbeit": {
+        "last": 1
+      }
+    },
+    {
+      "id": "wt",
+      "fahrzeug": "40/1",
+      "ort": "eg",
+      "auftrag": "Menschenrettung EG",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Lindner",
+          "startdruck": 300,
+          "verbrauch": 54
+        },
+        {
+          "name": "Haas",
+          "startdruck": 300,
+          "verbrauch": 58
+        }
+      ],
+      "anmeldung": 80,
+      "start": {
+        "trupp": "at",
+        "phase": "anmarsch",
+        "nach": 240
+      },
+      "anmarsch": {
+        "dauer": 150,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    },
+    {
+      "id": "si",
+      "fahrzeug": "40/1",
+      "sicherheit": true,
+      "ort": "eg",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Roth",
+          "startdruck": 300,
+          "verbrauch": 58
+        },
+        {
+          "name": "Voss",
+          "startdruck": 300,
+          "verbrauch": 55
+        }
+      ],
+      "anmeldung": 50,
+      "anmarsch": {
+        "dauer": 120,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    },
+    {
+      "id": "st",
+      "fahrzeug": "40/2",
+      "reserve": true,
+      "ort": "eg",
+      "auftrag": "Reserve",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Lang",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Ernst",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 99999,
+      "anmarsch": {
+        "dauer": 150,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    }
+  ],
+  "ereignisse": [
+    {
+      "wenn": {
+        "trupp": "at",
+        "phase": "anmarsch",
+        "nach": 570
+      },
+      "typ": "stumm",
+      "trupp": "at"
+    }
+  ]
+}

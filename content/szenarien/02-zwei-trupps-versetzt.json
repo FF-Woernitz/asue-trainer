@@ -1,0 +1,118 @@
+{
+  "id": "zwei-trupps-versetzt",
+  "nr": 2,
+  "titel": "Zwei Trupps versetzt",
+  "regelprofil": "fwdv7-standard",
+  "stichwort": "Brand 4, Zimmerbrand, Person vermisst",
+  "geschoss": "og",
+  "beginn": "09:15",
+  "seed": 4711,
+  "lage": "Zimmerbrand im ersten Obergeschoss, eine Person wird vermisst. Der Wassertrupp folgt sieben Minuten nach dem Angriffstrupp.",
+  "lernziel": "zwei Uhren gleichzeitig im Blick zu behalten",
+  "klang": {
+    "draussen": [
+      "motor",
+      "pumpe"
+    ],
+    "einzeln": [
+      "horn"
+    ],
+    "drin": [
+      "feuer",
+      "wasser"
+    ]
+  },
+  "trupps": [
+    {
+      "id": "at",
+      "fahrzeug": "40/1",
+      "ort": "og",
+      "auftrag": "Menschenrettung 1. OG",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Berger",
+          "startdruck": 300,
+          "verbrauch": 56
+        },
+        {
+          "name": "Kern",
+          "startdruck": 290,
+          "verbrauch": 54
+        }
+      ],
+      "anmeldung": 10,
+      "start": {
+        "zeit": 120
+      },
+      "anmarsch": {
+        "dauer": 220,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    },
+    {
+      "id": "wt",
+      "fahrzeug": "40/1",
+      "ort": "og",
+      "auftrag": "Brandbekämpfung 1. OG",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Adler",
+          "startdruck": 300,
+          "verbrauch": 52
+        },
+        {
+          "name": "Lindner",
+          "startdruck": 300,
+          "verbrauch": 57
+        }
+      ],
+      "anmeldung": 90,
+      "start": {
+        "trupp": "at",
+        "phase": "anmarsch",
+        "nach": 420
+      },
+      "anmarsch": {
+        "dauer": 230,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    },
+    {
+      "id": "si",
+      "fahrzeug": "40/1",
+      "sicherheit": true,
+      "ort": "og",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Voss",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Haas",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 55,
+      "anmarsch": {
+        "dauer": 150,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    }
+  ],
+  "ereignisse": []
+}

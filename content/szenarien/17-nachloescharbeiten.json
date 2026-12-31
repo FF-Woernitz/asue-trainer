@@ -1,0 +1,200 @@
+{
+  "id": "nachloescharbeiten",
+  "nr": 17,
+  "titel": "Nachlöscharbeiten",
+  "regelprofil": "fwdv7-standard",
+  "stichwort": "Brand 4, Wohnungsbrand",
+  "geschoss": "og",
+  "beginn": "01:55",
+  "seed": 17017,
+  "lage": "Das Feuer in der Wohnung ist unter Kontrolle. Wörnitz löst beim Suchen nach Glutnestern ab. Lüfter und Motoren sind laut, auf dem Kanal ist viel los.",
+  "lernziel": "auch bei scheinbar ruhiger Lage jeden Trupp zu erfassen und jeden Ruf zu hören",
+  "klang": {
+    "draussen": [
+      "motor",
+      "pumpe",
+      "luefter"
+    ],
+    "einzeln": [
+      "horn",
+      "glas2"
+    ],
+    "drin": [
+      "wasser"
+    ]
+  },
+  "trupps": [
+    {
+      "id": "at",
+      "fahrzeug": "40/1",
+      "ort": "og",
+      "auftrag": "Brandbekämpfung Wohnung",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Berger",
+          "startdruck": 300,
+          "verbrauch": 58
+        },
+        {
+          "name": "Haas",
+          "startdruck": 300,
+          "verbrauch": 54
+        }
+      ],
+      "anmeldung": 10,
+      "start": {
+        "zeit": 110
+      },
+      "anmarsch": {
+        "dauer": 170,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1.0,
+        "dauer": 480
+      }
+    },
+    {
+      "id": "wt",
+      "fahrzeug": "40/1",
+      "ort": "og",
+      "auftrag": "Kontrolle Dachgeschoss",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Adler",
+          "startdruck": 300,
+          "verbrauch": 52
+        },
+        {
+          "name": "Roth",
+          "startdruck": 290,
+          "verbrauch": 55
+        }
+      ],
+      "anmeldung": 70,
+      "start": {
+        "trupp": "at",
+        "phase": "anmarsch",
+        "nach": 300
+      },
+      "anmarsch": {
+        "dauer": 190,
+        "last": 1.05
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "wo_at",
+      "fahrzeug": "Wörnitz 40/1",
+      "ort": "og",
+      "auftrag": "Ablösung, Glutnester suchen",
+      "taetigkeit": "suche",
+      "abloesung": true,
+      "mitglieder": [
+        {
+          "name": "Vogel",
+          "startdruck": 300,
+          "verbrauch": 57
+        },
+        {
+          "name": "Fuchs",
+          "startdruck": 300,
+          "verbrauch": 53
+        }
+      ],
+      "anmeldung": 330,
+      "start": {
+        "trupp": "at",
+        "phase": "rueckweg",
+        "nach": 20
+      },
+      "anmarsch": {
+        "dauer": 150,
+        "last": 1.0
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "si",
+      "fahrzeug": "40/1",
+      "sicherheit": true,
+      "ort": "og",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Voss",
+          "startdruck": 300,
+          "verbrauch": 56
+        },
+        {
+          "name": "Lang",
+          "startdruck": 300,
+          "verbrauch": 54
+        }
+      ],
+      "anmeldung": 45,
+      "anmarsch": {
+        "dauer": 130,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "st",
+      "fahrzeug": "40/2",
+      "reserve": true,
+      "ort": "og",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Seidel",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Winter",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 99999,
+      "anmarsch": {
+        "dauer": 130,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    }
+  ],
+  "ereignisse": [
+    {
+      "wenn": {
+        "trupp": "wo_at",
+        "phase": "arbeit",
+        "nach": 210
+      },
+      "typ": "mayday",
+      "trupp": "wo_at"
+    }
+  ],
+  "fremdfunk": 2,
+  "vorbild": {
+    "wo": "Salzgitter, Juli 2014",
+    "geschehen": "Bei Nachlöscharbeiten in einer Wohnung bekam ein Truppmann plötzlich Übelkeit und Luftnot. Der Trupp rief Mayday und bekam keine Antwort. Erst den zweiten Ruf hörte ein bereitstehender Trupp. Der Truppmann kam mit Hilfe heraus und konnte die Klinik kurz darauf verlassen.",
+    "ueberwachung": "Zwei Feuerwehren arbeiteten zusammen. Der Einheitsführer der einen glaubte, die andere überwache seinen Trupp mit. Alle funkten auf einem Kanal, dazu kam der Lärm von Lüfter und Motoren.",
+    "lehre": "Kläre bei jedem neuen Trupp, wer ihn überwacht, und leg ihn sofort an. Ein Mayday geht vor allem anderen, auch wenn das Feuer schon unter Kontrolle ist.",
+    "quelle": "Feuerwehr Salzgitter, Bericht über den Atemschutznotfall, über Atemschutzunfaelle.eu",
+    "adresse": "www.atemschutzunfaelle.de/unfaelle/de/2014/u20140727-salzgitter.html"
+  }
+}

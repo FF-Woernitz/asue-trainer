@@ -1,0 +1,195 @@
+{
+  "id": "menschenrettung",
+  "nr": 6,
+  "titel": "Menschenrettung",
+  "regelprofil": "fwdv7-standard",
+  "stichwort": "Brand 5, Person in Gefahr",
+  "geschoss": "og",
+  "beginn": "02:50",
+  "seed": 6006,
+  "lage": "Drei Trupps suchen gleichzeitig nach zwei Personen, der Kanal ist oft belegt.",
+  "lernziel": "Wichtiges zuerst zu funken",
+  "klang": {
+    "draussen": [
+      "motor",
+      "menge"
+    ],
+    "einzeln": [
+      "hilfe1",
+      "hilfe2",
+      "hilfe4",
+      "schrei1",
+      "schrei2",
+      "schrei3",
+      "glas"
+    ],
+    "drin": [
+      "feuer",
+      "schreie"
+    ]
+  },
+  "trupps": [
+    {
+      "id": "at",
+      "fahrzeug": "40/1",
+      "ort": "og",
+      "auftrag": "Menschenrettung 1. OG links",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Berger",
+          "startdruck": 300,
+          "verbrauch": 64
+        },
+        {
+          "name": "Seidel",
+          "startdruck": 300,
+          "verbrauch": 58
+        }
+      ],
+      "anmeldung": 8,
+      "start": {
+        "zeit": 120
+      },
+      "anmarsch": {
+        "dauer": 180,
+        "last": 1.15
+      },
+      "arbeit": {
+        "last": 1
+      }
+    },
+    {
+      "id": "wt",
+      "fahrzeug": "40/1",
+      "ort": "og",
+      "auftrag": "Menschenrettung 1. OG rechts",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Adler",
+          "startdruck": 290,
+          "verbrauch": 60
+        },
+        {
+          "name": "Kern",
+          "startdruck": 300,
+          "verbrauch": 66
+        }
+      ],
+      "anmeldung": 45,
+      "start": {
+        "trupp": "at",
+        "phase": "anmarsch",
+        "nach": 120
+      },
+      "anmarsch": {
+        "dauer": 190,
+        "last": 1.15
+      },
+      "arbeit": {
+        "last": 1
+      }
+    },
+    {
+      "id": "st",
+      "fahrzeug": "40/2",
+      "ort": "eg",
+      "auftrag": "Menschenrettung EG",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Brandt",
+          "startdruck": 300,
+          "verbrauch": 62
+        },
+        {
+          "name": "Pohl",
+          "startdruck": 300,
+          "verbrauch": 56
+        }
+      ],
+      "anmeldung": 110,
+      "start": {
+        "trupp": "at",
+        "phase": "anmarsch",
+        "nach": 240
+      },
+      "anmarsch": {
+        "dauer": 160,
+        "last": 1.15
+      },
+      "arbeit": {
+        "last": 1
+      }
+    },
+    {
+      "id": "si",
+      "fahrzeug": "40/1",
+      "sicherheit": true,
+      "ort": "og",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Voss",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Lang",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 75,
+      "anmarsch": {
+        "dauer": 150,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1
+      }
+    }
+  ],
+  "ereignisse": [
+    {
+      "wenn": {
+        "trupp": "at",
+        "phase": "arbeit",
+        "nach": 240
+      },
+      "typ": "meldung",
+      "trupp": "at",
+      "text": "person"
+    },
+    {
+      "wenn": {
+        "trupp": "wt",
+        "phase": "arbeit",
+        "nach": 200
+      },
+      "typ": "gf_frage",
+      "trupp": "at"
+    },
+    {
+      "wenn": {
+        "trupp": "st",
+        "phase": "arbeit",
+        "nach": 300
+      },
+      "typ": "meldung",
+      "trupp": "st",
+      "text": "person"
+    },
+    {
+      "wenn": {
+        "trupp": "st",
+        "phase": "arbeit",
+        "nach": 420
+      },
+      "typ": "gf_frage",
+      "trupp": "wt"
+    }
+  ]
+}

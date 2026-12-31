@@ -1,0 +1,143 @@
+{
+  "id": "keller-restdruck",
+  "nr": 18,
+  "titel": "Hochhaus, Kellerbrand",
+  "regelprofil": "fwdv7-standard",
+  "stichwort": "Brand 5, Kellerbrand Hochhaus",
+  "geschoss": "ug",
+  "beginn": "10:20",
+  "seed": 18018,
+  "lage": "Im Keller eines Hochhauses brennt es, die Sicht ist null. Oben rufen Bewohner um Hilfe, auf dem Kanal ist viel los.",
+  "lernziel": "den Rückzug anzuordnen, lange bevor der Restdruckwarner pfeift",
+  "klang": {
+    "draussen": [
+      "motor",
+      "luefter",
+      "menge"
+    ],
+    "einzeln": [
+      "horn",
+      "hilfe1",
+      "hilfe3"
+    ],
+    "drin": [
+      "feuer",
+      "wasser"
+    ]
+  },
+  "trupps": [
+    {
+      "id": "at",
+      "fahrzeug": "40/1",
+      "ort": "ug",
+      "auftrag": "Brandbekämpfung Keller",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Kern",
+          "startdruck": 300,
+          "verbrauch": 60
+        },
+        {
+          "name": "Brandt",
+          "startdruck": 300,
+          "verbrauch": 66
+        }
+      ],
+      "anmeldung": 10,
+      "start": {
+        "zeit": 110
+      },
+      "anmarsch": {
+        "dauer": 320,
+        "last": 1.12
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "wt",
+      "fahrzeug": "40/2",
+      "ort": "ug",
+      "auftrag": "Brandbekämpfung über Tiefgarage",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Lindner",
+          "startdruck": 300,
+          "verbrauch": 58
+        },
+        {
+          "name": "Ernst",
+          "startdruck": 300,
+          "verbrauch": 54
+        }
+      ],
+      "anmeldung": 80,
+      "start": {
+        "trupp": "at",
+        "phase": "anmarsch",
+        "nach": 270
+      },
+      "anmarsch": {
+        "dauer": 260,
+        "last": 1.08
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "si",
+      "fahrzeug": "40/1",
+      "sicherheit": true,
+      "ort": "ug",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Sauer",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Franke",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 50,
+      "anmarsch": {
+        "dauer": 220,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    }
+  ],
+  "ereignisse": [
+    {
+      "wenn": {
+        "trupp": "at",
+        "phase": "arbeit",
+        "nach": 130
+      },
+      "typ": "trennen",
+      "trupp": "at"
+    }
+  ],
+  "einlagen": [
+    "will_bleiben"
+  ],
+  "fremdfunk": 2,
+  "vorbild": {
+    "wo": "Köln, März 1996",
+    "geschehen": "Bei einem Kellerbrand in einem Hochhaus trat ein Trupp erst den Rückweg an, als ein Restdruckwarner ansprach. Auf dem Weg blieb ein Feuerwehrmann an seiner Leine hängen. Er wurde bewusstlos und starb drei Tage später.",
+    "ueberwachung": "Sie begann erst, als der Trupp schon drin war, und hielt Zeiten nur nachträglich fest. Auf seine Meldungen vom Rückweg bekam der Trupp keine Bestätigung. Vorher war ein Mann allein zurückgegangen, um den Schlauch nachzuziehen.",
+    "lehre": "Der Restdruckwarner ist kein Rückzugssignal. Du ordnest den Rückzug an, sobald der Rückzugsdruck erreicht ist, bestätigst jede Meldung und lässt keinen Trupp auseinandergehen.",
+    "quelle": "Unfallkommission der Feuerwehr Köln, Abschlussbericht 1996, über Atemschutzunfaelle.eu",
+    "adresse": "www.atemschutzunfaelle.de/unfaelle/de/1996/u19960306-koeln.html"
+  }
+}

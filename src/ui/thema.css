@@ -1,0 +1,14 @@
+/* Farben und Maße der Oberfläche. Ein anderes Aussehen braucht nur eine andere Fassung dieser Datei. */
+:root {
+  --grund: #0b0a18; --leiste: #2a2a36; --flaeche: #23242d; --karte: #3e3f47; --feld: #46474d; --rand: #d9d9d9; --rand-leise: #808080;
+  --text: #fff; --leise: #c3c5d0; --link: #53a8ff;
+  --blau: #53a8ff; --blau-tief: #3a93ee; --gruen: #00cb6a; --gruen-tief: #02b45b; --braun: #7f4a00; --orange: #fe9900; --rot: #ff3e55; --rot-voll: #d3203a; --grau: #5b5c68;
+  --blass: #c5e0b4; --hell: #d9d9d9; --gelb: #ffd23f; --schrift-rot: #ff8493; --schrift-gruen: #02cb67; --schrift-orange: #ffb340;
+  --rund: 4px; --rund-gross: 8px;
+}
+:root[data-thema='hell'] {
+  --grund: #d9dde8; --leiste: #fff; --flaeche: #f4f5f9; --karte: #fff; --feld: #eceef4; --rand: #7d8194; --rand-leise: #c9ccd8;
+  --text: #14151f; --leise: #50535f; --link: #0b62b8;
+  --blau: #1b75d0; --blau-tief: #135fae; --gruen: #058a49; --gruen-tief: #04743d; --rot: #dc2640; --blass: #b9cfae;
+  --schrift-rot: #b81730; --schrift-gruen: #047a40; --schrift-orange: #9a5700; --grau: #6a6c79;
+}

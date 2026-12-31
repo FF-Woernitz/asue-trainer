@@ -1,0 +1,178 @@
+{
+  "id": "trupp-geht-weiter",
+  "nr": 19,
+  "titel": "Altes Gewerbehaus",
+  "regelprofil": "fwdv7-standard",
+  "stichwort": "Brand 5, Gewerbegebäude",
+  "geschoss": "og",
+  "beginn": "03:20",
+  "seed": 19019,
+  "lage": "In einem alten Fachwerkhaus mit Werkstätten brennt es auf mehreren Etagen. Zwei Trupps gehen über dieselbe Treppe vor.",
+  "lernziel": "immer zu wissen, wo jeder Trupp gerade ist",
+  "klang": {
+    "draussen": [
+      "motor",
+      "pumpe",
+      "wasser"
+    ],
+    "einzeln": [
+      "horn",
+      "balken",
+      "glas"
+    ],
+    "drin": [
+      "feuer",
+      "wasser"
+    ]
+  },
+  "trupps": [
+    {
+      "id": "at",
+      "fahrzeug": "40/1",
+      "ort": "og",
+      "auftrag": "Brandbekämpfung Obergeschoss",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Winter",
+          "startdruck": 300,
+          "verbrauch": 60
+        },
+        {
+          "name": "Busch",
+          "startdruck": 300,
+          "verbrauch": 56
+        }
+      ],
+      "anmeldung": 10,
+      "start": {
+        "zeit": 110
+      },
+      "anmarsch": {
+        "dauer": 190,
+        "last": 1.12
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "sf_at",
+      "fahrzeug": "Schillingsfürst 40/1",
+      "ort": "og",
+      "auftrag": "Brandbekämpfung Obergeschoss",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Franke",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Pohl",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 75,
+      "start": {
+        "trupp": "at",
+        "phase": "anmarsch",
+        "nach": 330
+      },
+      "anmarsch": {
+        "dauer": 200,
+        "last": 1.08
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "si",
+      "fahrzeug": "40/1",
+      "sicherheit": true,
+      "ort": "og",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Adler",
+          "startdruck": 300,
+          "verbrauch": 56
+        },
+        {
+          "name": "Krause",
+          "startdruck": 300,
+          "verbrauch": 54
+        }
+      ],
+      "anmeldung": 45,
+      "anmarsch": {
+        "dauer": 150,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "st",
+      "fahrzeug": "40/2",
+      "reserve": true,
+      "ort": "og",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Lang",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Dietz",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 99999,
+      "anmarsch": {
+        "dauer": 150,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    }
+  ],
+  "ereignisse": [
+    {
+      "wenn": {
+        "trupp": "at",
+        "phase": "arbeit",
+        "nach": 150
+      },
+      "typ": "meldung",
+      "trupp": "at",
+      "text": "weiter_dg",
+      "ort": "dg"
+    },
+    {
+      "wenn": {
+        "trupp": "at",
+        "phase": "arbeit",
+        "nach": 470
+      },
+      "typ": "mayday",
+      "trupp": "at"
+    }
+  ],
+  "vorbild": {
+    "wo": "Tübingen, Dezember 2005",
+    "geschehen": "In einem brennenden Gewerbegebäude ging ein Trupp vom Obergeschoss weiter bis ins Dachgeschoss. Dann platzte sein Schlauch, und das Feuer schnitt ihm den Rückweg ab. Beide Feuerwehrmänner starben.",
+    "ueberwachung": "Den Druck fragte sie rechtzeitig ab, eine Uhrzeit hielt sie dazu nicht fest. Nach dem Standort fragte niemand. Der Mayday enthielt ihn nicht, und noch eine Viertelstunde später war draußen unklar, wo der Trupp war. Die fehlende Uhr hielt die Kommission nicht für die Ursache.",
+    "lehre": "Trag jeden Ortswechsel sofort beim Trupp ein und frag nach, wenn du den Standort nicht kennst. Im Notfall sucht der Sicherheitstrupp dort, wo du ihn hinschickst.",
+    "quelle": "Unfallkommission Tübingen, Bericht, über Atemschutzunfaelle.eu",
+    "adresse": "www.atemschutzunfaelle.de/download/Unfaelle/u20051217-tuebingen-bericht-unfallkommission.pdf"
+  }
+}

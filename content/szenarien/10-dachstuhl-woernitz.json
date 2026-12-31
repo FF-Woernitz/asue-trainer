@@ -1,0 +1,149 @@
+{
+  "id": "dachstuhl-woernitz",
+  "nr": 10,
+  "titel": "Dachstuhlbrand mit Wörnitz",
+  "regelprofil": "fwdv7-standard",
+  "stichwort": "Brand 4, Dachstuhlbrand",
+  "geschoss": "dg",
+  "beginn": "19:12",
+  "seed": 10010,
+  "lage": "Der Dachstuhl eines Wohnhauses brennt. Die Feuerwehr Wörnitz unterstützt mit zwei Trupps, draußen läuft die Motorsäge.",
+  "lernziel": "Trupps von zwei Feuerwehren auseinanderzuhalten",
+  "klang": {
+    "draussen": [
+      "motor",
+      "pumpe",
+      "wasser"
+    ],
+    "einzeln": [
+      "saege",
+      "horn",
+      "balken"
+    ],
+    "drin": [
+      "feuer",
+      "wasser"
+    ]
+  },
+  "trupps": [
+    {
+      "id": "at",
+      "fahrzeug": "40/1",
+      "ort": "dg",
+      "auftrag": "Brandbekämpfung Dachstuhl",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Berger",
+          "startdruck": 300,
+          "verbrauch": 54
+        },
+        {
+          "name": "Kern",
+          "startdruck": 300,
+          "verbrauch": 50
+        }
+      ],
+      "anmeldung": 10,
+      "start": {
+        "zeit": 130
+      },
+      "anmarsch": {
+        "dauer": 270,
+        "last": 1.05
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "wo_at",
+      "fahrzeug": "Wörnitz 40/1",
+      "ort": "dg",
+      "auftrag": "Brandbekämpfung Dachstuhl",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Vogel",
+          "startdruck": 300,
+          "verbrauch": 56
+        },
+        {
+          "name": "Krause",
+          "startdruck": 290,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 110,
+      "start": {
+        "zeit": 300
+      },
+      "anmarsch": {
+        "dauer": 280,
+        "last": 1.05
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "wo_wt",
+      "fahrzeug": "Wörnitz 40/1",
+      "ort": "dg",
+      "auftrag": "Kontrolle Obergeschoss",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Fuchs",
+          "startdruck": 300,
+          "verbrauch": 50
+        },
+        {
+          "name": "Lorenz",
+          "startdruck": 300,
+          "verbrauch": 54
+        }
+      ],
+      "anmeldung": 150,
+      "start": {
+        "zeit": 470
+      },
+      "anmarsch": {
+        "dauer": 240,
+        "last": 1.05
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "si",
+      "fahrzeug": "40/1",
+      "sicherheit": true,
+      "ort": "dg",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Voss",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Haas",
+          "startdruck": 290,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 40,
+      "anmarsch": {
+        "dauer": 200,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    }
+  ],
+  "ereignisse": []
+}

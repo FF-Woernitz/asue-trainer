@@ -1,0 +1,9 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+# Quellmaterial, gehört nicht ins öffentliche Repository
+asue-trainer.zip
+.impeccable/

@@ -1,0 +1,210 @@
+{
+  "id": "scheune",
+  "nr": 12,
+  "titel": "Scheunenbrand mit drei Feuerwehren",
+  "regelprofil": "fwdv7-standard",
+  "stichwort": "Brand 5, landwirtschaftliches Anwesen",
+  "geschoss": "ha",
+  "beginn": "16:20",
+  "seed": 12012,
+  "lage": "Eine Scheune brennt, der Stall daneben ist bedroht. Wörnitz, Schillingsfürst und Dombühl sind mit im Einsatz.",
+  "lernziel": "vor dem Vorgehen den Flaschendruck jedes Trupps zu prüfen",
+  "klang": {
+    "draussen": [
+      "motor",
+      "pumpe",
+      "wasser"
+    ],
+    "einzeln": [
+      "horn",
+      "balken",
+      "saege"
+    ],
+    "drin": [
+      "feuer",
+      "wasser"
+    ]
+  },
+  "trupps": [
+    {
+      "id": "at",
+      "fahrzeug": "40/1",
+      "ort": "ha",
+      "auftrag": "Brandbekämpfung Scheune",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Berger",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Roth",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 8,
+      "start": {
+        "zeit": 120
+      },
+      "anmarsch": {
+        "dauer": 210,
+        "last": 1.05
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "wo_at",
+      "fahrzeug": "Wörnitz 40/1",
+      "ort": "ha",
+      "auftrag": "Riegelstellung zum Stall",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Krause",
+          "startdruck": 300,
+          "verbrauch": 54
+        },
+        {
+          "name": "Vogel",
+          "startdruck": 300,
+          "verbrauch": 57
+        }
+      ],
+      "anmeldung": 60,
+      "start": {
+        "zeit": 250
+      },
+      "anmarsch": {
+        "dauer": 230,
+        "last": 1.05
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "sf_at",
+      "fahrzeug": "Schillingsfürst 40/1",
+      "ort": "ha",
+      "auftrag": "Brandbekämpfung Scheune",
+      "taetigkeit": "brand",
+      "mitglieder": [
+        {
+          "name": "Franke",
+          "startdruck": 300,
+          "verbrauch": 58
+        },
+        {
+          "name": "Jung",
+          "startdruck": 300,
+          "verbrauch": 54
+        }
+      ],
+      "anmeldung": 160,
+      "start": {
+        "zeit": 390
+      },
+      "anmarsch": {
+        "dauer": 220,
+        "last": 1.05
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "do_at",
+      "fahrzeug": "Dombühl 42/1",
+      "ort": "ha",
+      "auftrag": "Kontrolle Stall",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Lang",
+          "startdruck": 300,
+          "verbrauch": 50
+        },
+        {
+          "name": "Dietz",
+          "startdruck": 300,
+          "verbrauch": 53
+        }
+      ],
+      "anmeldung": 260,
+      "start": {
+        "zeit": 540
+      },
+      "anmarsch": {
+        "dauer": 240,
+        "last": 1.05
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "si",
+      "fahrzeug": "40/1",
+      "sicherheit": true,
+      "ort": "ha",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Voss",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Haas",
+          "startdruck": 300,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 35,
+      "anmarsch": {
+        "dauer": 150,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    },
+    {
+      "id": "si2",
+      "fahrzeug": "Wörnitz 40/1",
+      "sicherheit": true,
+      "ort": "ha",
+      "auftrag": "Sicherheitstrupp",
+      "taetigkeit": "suche",
+      "mitglieder": [
+        {
+          "name": "Sauer",
+          "startdruck": 300,
+          "verbrauch": 55
+        },
+        {
+          "name": "Seidel",
+          "startdruck": 290,
+          "verbrauch": 52
+        }
+      ],
+      "anmeldung": 90,
+      "anmarsch": {
+        "dauer": 150,
+        "last": 1.1
+      },
+      "arbeit": {
+        "last": 1.0
+      }
+    }
+  ],
+  "ereignisse": [],
+  "einlagen": [
+    "flasche_schwach"
+  ]
+}
